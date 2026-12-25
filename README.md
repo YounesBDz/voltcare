@@ -10,7 +10,7 @@
   <img src="assets/get-it-on-github.svg" height="54" alt="Get it on GitHub Releases" />
 </a>
 &nbsp;&nbsp;
-<a href="https://github.com/YounesBDz/voltcare/releases/download/v2.0.0/VoltCare-v2.0.0-Windows-x64.zip">
+<a href="https://github.com/YounesBDz/voltcare/releases/download/v3.0.0/VoltCare-v3.0.0-Windows-x64.zip">
   <img src="assets/download-zip.svg" height="54" alt="Download Portable VoltCare ZIP" />
 </a>
 
@@ -22,14 +22,14 @@
 ![Mode: 100% Offline](https://img.shields.io/badge/mode-100%25%20Offline-10B981?style=flat&labelColor=1E293B)
 [![License: MIT](https://img.shields.io/badge/license-MIT-3B82F6?style=flat&logo=opensourceinitiative&logoColor=white&labelColor=1E293B)](LICENSE)
 
-[![Release: v2.0.0](https://img.shields.io/badge/release-v2.0.0-F59E0B?style=flat&logo=github&logoColor=white&labelColor=1E293B)](https://github.com/YounesBDz/voltcare/releases/tag/v2.0.0)
+[![Release: v3.0.0](https://img.shields.io/badge/release-v3.0.0-F59E0B?style=flat&logo=github&logoColor=white&labelColor=1E293B)](https://github.com/YounesBDz/voltcare/releases/tag/v3.0.0)
 [![Build: GitHub Attested](https://img.shields.io/badge/build-Verified%20Provenance-10B981?style=flat&logo=githubactions&logoColor=white&labelColor=1E293B)](https://github.com/YounesBDz/voltcare/actions)
 [![Stars](https://img.shields.io/github/stars/YounesBDz/voltcare?style=flat&color=10B981&labelColor=1E293B)](https://github.com/YounesBDz/voltcare/stargazers)
 [![Downloads](https://img.shields.io/github/downloads/YounesBDz/voltcare/total?style=flat&color=38BDF8&labelColor=1E293B)](https://github.com/YounesBDz/voltcare/releases)
 
 <br />
 
-[Why VoltCare](#why-voltcare) · [Core Features](#core-features) · [Safety Guarantees](#safety-guarantees) · [Verified Builds](#verified-builds--checksums-v200) · [Build](#build-from-source) · [Wiki](docs/Home.md)
+[Why VoltCare](#why-voltcare) · [Core Features](#core-features) · [Safety Guarantees](#safety-guarantees) · [Verified Builds](#verified-builds--checksums-v300) · [Build](#build-from-source) · [Wiki](docs/Home.md)
 
 </div>
 
@@ -60,22 +60,22 @@
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>Live PC Health Dashboard</h3>
-      <p>Real-time Health Score ring, live RAM pressure, CPU load, storage drive free-space bars, top memory-consuming processes, and 1-click <strong>Boost RAM Now</strong> &amp; <strong>Scan Junk Files</strong> actions.</p>
+      <h3>Windows 11 Fluent Dashboard &amp; Mini Bar</h3>
+      <p><strong>Dark &amp; Light Fluent themes</strong>, real-time CPU, RAM, Disk, Network RX/TX &amp; Temperature telemetry, live 60-second Canvas charts, intelligent recommendations, 1-click <strong>PC Boost</strong>, and an always-on-top <strong>Floating Mini Bar</strong>.</p>
     </td>
     <td width="50%" valign="top">
-      <h3>Safe Junk Cleaner (Preview First)</h3>
-      <p>Scans 5 safe Windows locations (<code>User Temp</code>, <code>Windows Temp</code>, <code>Recycle Bin</code>, <code>Chrome Cache</code>, <code>Edge Cache</code>) with per-category checkboxes and largest-file preview. Never follows symlinks or deletes anything until you click <strong>Clean Selected Junk</strong>.</p>
+      <h3>PC Optimization, Health Check &amp; Scheduler</h3>
+      <p>Safe dry-run junk &amp; browser cache cleaner (Chrome, Edge, Brave, Temp, Recycle Bin, Crash Dumps), <strong>Custom Cleanup Rules</strong>, <strong>Windows Task Scheduler</strong> automatic maintenance, and exportable <strong>System Health Check</strong> reports.</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>Reversible Startup Apps Manager</h3>
-      <p>Lists all <code>HKCU Run</code>, <code>HKLM Run</code>, User Startup, and All Users Startup items with live <strong>ON/OFF switches</strong>. Disabling renames entries cleanly with reversible <code>voltcare-disabled</code> markers so you can re-enable anything in 1 click.</p>
+      <h3>Storage &amp; Application Management</h3>
+      <p>Interactive <strong>Disk Analyzer</strong>, <strong>Large File Finder</strong>, exact <strong>SHA-256 Duplicate File Finder</strong>, <strong>Downloads Analyzer</strong>, <strong>Storage Sense</strong> toggle, plus <strong>Installed Apps Uninstaller</strong> with <strong>Deep Leftover Scanner</strong>, reversible Startup switches &amp; Process Manager.</p>
     </td>
     <td width="50%" valign="top">
-      <h3>Processes, RAM Boost &amp; Disk Analyzer</h3>
-      <p>Trim working sets of non-system apps via native Win32 <code>OpenProcess</code> + <code>EmptyWorkingSet</code>, search &amp; end runaway tasks safely, and drill down into drives or folders with the interactive <strong>Disk Usage Analyzer</strong>.</p>
+      <h3>Security, Windows Repair &amp; Toolbox</h3>
+      <p><strong>Microsoft Defender</strong> status/scans/signature updates, Firewall &amp; Network Diagnostics, <strong>Taskbar Repair</strong>, <strong>DISM / SFC</strong>, <strong>System Restore Points</strong>, plus <strong>Screenshot / Screen &amp; Audio Recorder</strong>, <strong>Offline WinRT OCR</strong>, Scratchpad, Currency Converter &amp; Windows Utilities.</p>
     </td>
   </tr>
 </table>
@@ -91,11 +91,11 @@
 
 ---
 
-## Verified Builds & Checksums (`v2.0.0`)
+## Verified Builds & Checksums (`v3.0.0`)
 
 Every official release is compiled directly on GitHub Actions (`windows-latest`), passes `cargo fmt --check`, `cargo clippy --workspace -- -D warnings`, and `cargo test --workspace`, and is cryptographically attested via **`actions/attest-build-provenance`**.
 
-Download `voltcare.exe`, `VoltCare-v2.0.0-Windows-x64.zip`, and `SHA256SUMS.txt` from the [v2.0.0 Release page](https://github.com/YounesBDz/voltcare/releases/tag/v2.0.0), and verify locally:
+Download `voltcare.exe`, `VoltCare-v3.0.0-Windows-x64.zip`, and `SHA256SUMS.txt` from the [v3.0.0 Release page](https://github.com/YounesBDz/voltcare/releases/tag/v3.0.0), and verify locally:
 
 ```powershell
 gh attestation verify .\voltcare.exe --repo YounesBDz/voltcare

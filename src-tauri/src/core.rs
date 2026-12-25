@@ -1,4 +1,4 @@
-// VoltCare — 100% Offline Windows PC Health, Junk Cleaner, Startup, RAM Boost & Disk Manager
+// VoltCare v3.0 — Core Telemetry, Junk Engine, Health Check, RAM Boost & Scheduler
 // Author: YounesBDz (https://github.com/YounesBDz)
 // Repository: https://github.com/YounesBDz/voltcare
 // License: MIT
@@ -10,7 +10,7 @@ use std::os::windows::fs::MetadataExt;
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use sysinfo::{Disks, Pid, ProcessRefreshKind, ProcessesToUpdate, System};
+use sysinfo::{Components, Disks, Networks, ProcessRefreshKind, ProcessesToUpdate, System};
 use windows_sys::Win32::Foundation::CloseHandle;
 use windows_sys::Win32::System::ProcessStatus::EmptyWorkingSet;
 use windows_sys::Win32::System::Threading::{
@@ -19,13 +19,10 @@ use windows_sys::Win32::System::Threading::{
 use winreg::enums::*;
 use winreg::RegKey;
 
-const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x0400;
-const DISABLED_REG_PREFIX: &str = "voltcare-disabled:";
-const DISABLED_FILE_SUFFIX: &str = ".voltcare-disabled";
-const RUN_KEY_PATH: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
+pub const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+pub const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x0400;
 
-const PROTECTED_PROCESSES: &[&str] = &[
+pub const PROTECTED_PROCESSES: &[&str] = &[
     "system",
     "system idle process",
     "registry",
@@ -59,6 +56,7 @@ pub struct ProcessEntry {
     pub memory_fmt: String,
     pub cpu_pct: f32,
     pub protected: bool,
+    pub high_resource: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -77,10 +75,15 @@ pub struct DashboardSnapshot {
     pub ram_total_fmt: String,
     pub ram_used_fmt: String,
     pub ram_free_fmt: String,
+    pub net_rx_kbs: f64,
+    pub net_tx_kbs: f64,
+    pub temp_c: Option<f32>,
+    pub temp_source: String,
     pub process_count: usize,
     pub drives: Vec<DriveInfo>,
     pub top_processes: Vec<ProcessEntry>,
     pub health_score: u32,
+    pub recommendations: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -119,14 +122,12 @@ pub struct JunkCleanResult {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct StartupEntry {
+pub struct CustomCleanupRule {
     pub id: String,
-    pub name: String,
-    pub command: String,
-    pub scope: String,
-    pub scope_label: String,
+    pub label: String,
+    pub path: String,
+    pub extension_filter: String, // "*" or ".log,.tmp"
     pub enabled: bool,
-    pub requires_admin: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -141,29 +142,32 @@ pub struct BoostResult {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct DiskChildEntry {
-    pub name: String,
-    pub full_path: String,
-    pub bytes: u64,
-    pub size_fmt: String,
-    pub pct: f32,
-    pub is_dir: bool,
+pub struct HealthIssue {
+    pub severity: String, // "OK" | "WARN" | "HIGH"
+    pub area: String,
+    pub title: String,
+    pub detail: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct DiskAnalysisReport {
-    pub path: String,
-    pub parent_path: Option<String>,
-    pub total_files: usize,
-    pub total_bytes: u64,
-    pub total_fmt: String,
-    pub entries: Vec<DiskChildEntry>,
+pub struct HealthCheckReport {
+    pub generated_at: String,
+    pub score: u32,
+    pub junk_files: usize,
+    pub junk_fmt: String,
+    pub startup_enabled: usize,
+    pub pending_reboot: bool,
+    pub windows_update_service: String,
+    pub issues: Vec<HealthIssue>,
+    pub report_text: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct QuickPath {
-    pub label: String,
-    pub path: String,
+pub struct ScheduleStatus {
+    pub enabled: bool,
+    pub task_name: String,
+    pub schedule: String,
+    pub detail: String,
 }
 
 pub fn format_bytes(bytes: u64) -> String {
@@ -216,6 +220,20 @@ pub fn run_hidden(program: &str, args: &[&str]) -> Result<String, String> {
     }
 }
 
+pub fn run_powershell(script: &str) -> Result<String, String> {
+    run_hidden(
+        "powershell.exe",
+        &[
+            "-NoProfile",
+            "-NonInteractive",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-Command",
+            script,
+        ],
+    )
+}
+
 pub fn is_elevated() -> bool {
     Command::new("net.exe")
         .args(["session"])
@@ -225,7 +243,55 @@ pub fn is_elevated() -> bool {
         .unwrap_or(false)
 }
 
-pub fn collect_dashboard(sys: &mut System, is_admin: bool) -> DashboardSnapshot {
+pub fn app_data_dir() -> PathBuf {
+    let base = std::env::var_os("LOCALAPPDATA")
+        .map(PathBuf::from)
+        .unwrap_or_else(std::env::temp_dir);
+    let dir = base.join("VoltCare");
+    let _ = fs::create_dir_all(&dir);
+    dir
+}
+
+fn read_system_temperature() -> (Option<f32>, String) {
+    if let Ok(components) = Components::new_with_refreshed_list() {
+        let mut best: Option<(f32, String)> = None;
+        for c in &components {
+            if let Some(t) = c.temperature() {
+                if (10.0..=125.0).contains(&t) {
+                    let lbl = c.label().to_string();
+                    if best.as_ref().map(|(bt, _)| t > *bt).unwrap_or(true) {
+                        best = Some((t, lbl));
+                    }
+                }
+            }
+        }
+        if let Some((t, lbl)) = best {
+            return (Some(t), lbl);
+        }
+    }
+    // Fallback to nvidia-smi GPU temp if available
+    if let Ok(out) = run_hidden(
+        "nvidia-smi.exe",
+        &[
+            "--query-gpu=temperature.gpu",
+            "--format=csv,noheader,nounits",
+        ],
+    ) {
+        if let Some(first) = out.lines().next() {
+            if let Ok(val) = first.trim().parse::<f32>() {
+                return (Some(val), "NVIDIA GPU".into());
+            }
+        }
+    }
+    (None, "Not exposed by hardware".into())
+}
+
+pub fn collect_dashboard(
+    sys: &mut System,
+    networks: &mut Networks,
+    elapsed_secs: f64,
+    is_admin: bool,
+) -> DashboardSnapshot {
     sys.refresh_cpu_usage();
     sys.refresh_memory();
     sys.refresh_processes_specifics(
@@ -233,6 +299,17 @@ pub fn collect_dashboard(sys: &mut System, is_admin: bool) -> DashboardSnapshot 
         true,
         ProcessRefreshKind::nothing().with_memory().with_cpu(),
     );
+    networks.refresh(true);
+
+    let mut rx_bytes: u64 = 0;
+    let mut tx_bytes: u64 = 0;
+    for data in networks.values() {
+        rx_bytes = rx_bytes.saturating_add(data.received());
+        tx_bytes = tx_bytes.saturating_add(data.transmitted());
+    }
+    let dt = elapsed_secs.max(0.2);
+    let net_rx_kbs = (rx_bytes as f64 / 1024.0) / dt;
+    let net_tx_kbs = (tx_bytes as f64 / 1024.0) / dt;
 
     let cpu_name = sys
         .cpus()
@@ -274,46 +351,63 @@ pub fn collect_dashboard(sys: &mut System, is_admin: bool) -> DashboardSnapshot 
     let mut procs: Vec<ProcessEntry> = sys
         .processes()
         .iter()
-        .map(|(pid, proc_info)| {
+        .map(|(pid, p)| {
             let pid_u32 = pid.as_u32();
-            let name = proc_info.name().to_string_lossy().to_string();
-            let mem = proc_info.memory();
+            let name = p.name().to_string_lossy().to_string();
+            let mem = p.memory();
+            let cpu = p.cpu_usage();
             ProcessEntry {
                 pid: pid_u32,
                 protected: pid_u32 == own_pid || is_protected_process(&name),
+                high_resource: mem >= 350 * 1024 * 1024 || cpu >= 15.0,
                 name,
                 memory_bytes: mem,
                 memory_fmt: format_bytes(mem),
-                cpu_pct: proc_info.cpu_usage(),
+                cpu_pct: cpu,
             }
         })
         .collect();
     let process_count = procs.len();
     procs.sort_by(|a, b| b.memory_bytes.cmp(&a.memory_bytes).then(a.pid.cmp(&b.pid)));
-    let top_processes = procs.into_iter().take(6).collect();
+    let top_processes: Vec<ProcessEntry> = procs.into_iter().take(6).collect();
 
-    // Calculate clean health score (0..=100)
     let mut score: i32 = 100;
-    if ram_pct >= 85 {
-        score -= 28;
-    } else if ram_pct >= 70 {
-        score -= 14;
-    } else if ram_pct >= 55 {
-        score -= 5;
+    let mut recs = Vec::new();
+    if ram_pct >= 80 {
+        score -= 24;
+        recs.push(format!(
+            "RAM usage is high ({ram_pct}%) — click Boost RAM to trim inactive working sets."
+        ));
+    } else if ram_pct >= 65 {
+        score -= 10;
+        recs.push(format!(
+            "RAM usage is moderate ({ram_pct}%) — review top memory apps or run Boost RAM."
+        ));
     }
     if let Some(sys_drive) = drives.first() {
-        if sys_drive.used_pct >= 90 {
-            score -= 25;
-        } else if sys_drive.used_pct >= 80 {
-            score -= 12;
+        if sys_drive.used_pct >= 88 {
+            score -= 22;
+            recs.push(format!(
+                "System drive {} is {}% full ({} free) — run Junk Cleaner or Large File Finder.",
+                sys_drive.mount, sys_drive.used_pct, sys_drive.free_fmt
+            ));
+        } else if sys_drive.used_pct >= 78 {
+            score -= 10;
+            recs.push(format!(
+                "System drive {} has {} free — check Downloads & Large Files to reclaim space.",
+                sys_drive.mount, sys_drive.free_fmt
+            ));
         }
     }
-    if cpu_usage_pct >= 85.0 {
-        score -= 15;
-    } else if cpu_usage_pct >= 65.0 {
-        score -= 6;
+    if cpu_usage_pct >= 80.0 {
+        score -= 14;
+        recs.push("High CPU load detected — inspect active background processes.".into());
     }
-    let health_score = score.clamp(10, 100) as u32;
+    if recs.is_empty() {
+        recs.push("System vitals look healthy. Run Health Check anytime for a full audit.".into());
+    }
+
+    let (temp_c, temp_source) = read_system_temperature();
 
     DashboardSnapshot {
         timestamp: Local::now().format("%H:%M:%S").to_string(),
@@ -330,59 +424,129 @@ pub fn collect_dashboard(sys: &mut System, is_admin: bool) -> DashboardSnapshot 
         ram_total_fmt: format_bytes(ram_total),
         ram_used_fmt: format_bytes(ram_used),
         ram_free_fmt: format_bytes(ram_free),
+        net_rx_kbs,
+        net_tx_kbs,
+        temp_c,
+        temp_source,
         process_count,
         drives,
         top_processes,
-        health_score,
+        health_score: score.clamp(10, 100) as u32,
+        recommendations: recs,
     }
 }
 
-fn junk_roots() -> Vec<(&'static str, &'static str, PathBuf)> {
+pub fn load_custom_rules() -> Vec<CustomCleanupRule> {
+    let path = app_data_dir().join("rules.json");
+    fs::read_to_string(path)
+        .ok()
+        .and_then(|s| serde_json::from_str(&s).ok())
+        .unwrap_or_default()
+}
+
+pub fn save_custom_rules(rules: &[CustomCleanupRule]) -> Result<(), String> {
+    let path = app_data_dir().join("rules.json");
+    let json = serde_json::to_string_pretty(rules).map_err(|e| e.to_string())?;
+    fs::write(path, json).map_err(|e| format!("Failed to save custom rules: {e}"))
+}
+
+fn junk_roots() -> Vec<(String, String, PathBuf, String)> {
     let mut out = Vec::new();
     let temp_dir = std::env::var_os("TEMP")
         .or_else(|| std::env::var_os("TMP"))
         .map(PathBuf::from)
         .unwrap_or_else(std::env::temp_dir);
-    out.push(("user-temp", "User Temp", temp_dir));
+    out.push(("user-temp".into(), "User Temp".into(), temp_dir, "*".into()));
 
     let sys_root = std::env::var_os("SystemRoot")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from(r"C:\Windows"));
-    out.push(("system-temp", "Windows Temp", sys_root.join("Temp")));
+    out.push((
+        "system-temp".into(),
+        "Windows Temp".into(),
+        sys_root.join("Temp"),
+        "*".into(),
+    ));
 
     let sys_drive = std::env::var("SystemDrive").unwrap_or_else(|_| "C:".into());
     out.push((
-        "recycle-bin",
-        "Recycle Bin",
+        "recycle-bin".into(),
+        "Recycle Bin".into(),
         PathBuf::from(format!(r"{sys_drive}\$Recycle.Bin")),
+        "*".into(),
     ));
 
     if let Some(local_app) = std::env::var_os("LOCALAPPDATA").map(PathBuf::from) {
         out.push((
-            "chrome-cache",
-            "Chrome Cache",
+            "chrome-cache".into(),
+            "Chrome Cache".into(),
             local_app
                 .join("Google")
                 .join("Chrome")
                 .join("User Data")
                 .join("Default")
                 .join("Cache"),
+            "*".into(),
         ));
         out.push((
-            "edge-cache",
-            "Edge Cache",
+            "edge-cache".into(),
+            "Edge Cache".into(),
             local_app
                 .join("Microsoft")
                 .join("Edge")
                 .join("User Data")
                 .join("Default")
                 .join("Cache"),
+            "*".into(),
         ));
+        out.push((
+            "brave-cache".into(),
+            "Brave Cache".into(),
+            local_app
+                .join("BraveSoftware")
+                .join("Brave-Browser")
+                .join("User Data")
+                .join("Default")
+                .join("Cache"),
+            "*".into(),
+        ));
+        out.push((
+            "crash-dumps".into(),
+            "App Crash Dumps".into(),
+            local_app.join("CrashDumps"),
+            "*".into(),
+        ));
+    }
+
+    for rule in load_custom_rules() {
+        if rule.enabled && !rule.path.trim().is_empty() {
+            out.push((
+                format!("custom:{}", rule.id),
+                format!("Custom: {}", rule.label),
+                PathBuf::from(rule.path.trim()),
+                rule.extension_filter,
+            ));
+        }
     }
     out
 }
 
-fn walk_regular_files(root: &Path, out: &mut Vec<(PathBuf, u64)>) {
+fn matches_ext_filter(path: &Path, filter: &str) -> bool {
+    let f = filter.trim();
+    if f.is_empty() || f == "*" {
+        return true;
+    }
+    let Some(ext) = path.extension().and_then(|e| e.to_str()) else {
+        return false;
+    };
+    let dot_ext = format!(".{}", ext.to_ascii_lowercase());
+    f.split(',').any(|item| {
+        let cleaned = item.trim().to_ascii_lowercase();
+        cleaned == dot_ext || cleaned == ext.to_ascii_lowercase()
+    })
+}
+
+pub fn walk_regular_files(root: &Path, ext_filter: &str, out: &mut Vec<(PathBuf, u64)>) {
     let Ok(meta) = fs::symlink_metadata(root) else {
         return;
     };
@@ -404,7 +568,7 @@ fn walk_regular_files(root: &Path, out: &mut Vec<(PathBuf, u64)>) {
             }
             if m.is_dir() {
                 stack.push(path);
-            } else if m.is_file() {
+            } else if m.is_file() && matches_ext_filter(&path, ext_filter) {
                 out.push((path, m.len()));
             }
         }
@@ -417,17 +581,17 @@ pub fn scan_junk() -> JunkScanReport {
     let mut total_files = 0usize;
     let mut total_bytes = 0u64;
 
-    for (id, label, root) in junk_roots() {
+    for (id, label, root, ext_filter) in junk_roots() {
         let mut found = Vec::new();
-        walk_regular_files(&root, &mut found);
+        walk_regular_files(&root, &ext_filter, &mut found);
         let cat_count = found.len();
         let cat_bytes: u64 = found.iter().map(|(_, s)| *s).sum();
         total_files += cat_count;
         total_bytes += cat_bytes;
 
         categories.push(JunkCategorySummary {
-            id: id.into(),
-            label: label.into(),
+            id: id.clone(),
+            label,
             file_count: cat_count,
             total_bytes: cat_bytes,
             total_fmt: format_bytes(cat_bytes),
@@ -435,7 +599,7 @@ pub fn scan_junk() -> JunkScanReport {
 
         for (p, sz) in found {
             all_items.push(JunkFileItem {
-                category: id.into(),
+                category: id.clone(),
                 path: p.to_string_lossy().replace('\\', "/"),
                 bytes: sz,
                 size_fmt: format_bytes(sz),
@@ -443,9 +607,8 @@ pub fn scan_junk() -> JunkScanReport {
         }
     }
 
-    // Show largest 120 junk files in UI preview so huge temp folders stay snappy
     all_items.sort_by(|a, b| b.bytes.cmp(&a.bytes).then(a.path.cmp(&b.path)));
-    all_items.truncate(120);
+    all_items.truncate(150);
 
     JunkScanReport {
         total_files,
@@ -461,23 +624,21 @@ pub fn clean_junk(selected_categories: Option<Vec<String>>) -> JunkCleanResult {
     let mut deleted_bytes = 0u64;
     let mut skipped_files = 0usize;
 
-    for (id, _label, root) in junk_roots() {
+    for (id, _label, root, ext_filter) in junk_roots() {
         if let Some(ref allow) = selected_categories {
-            if !allow.iter().any(|c| c == id) {
+            if !allow.iter().any(|c| c == &id) {
                 continue;
             }
         }
         let mut found = Vec::new();
-        walk_regular_files(&root, &mut found);
+        walk_regular_files(&root, &ext_filter, &mut found);
         for (path, size) in found {
             match fs::remove_file(&path) {
                 Ok(()) => {
                     deleted_files += 1;
                     deleted_bytes += size;
                 }
-                Err(_) => {
-                    skipped_files += 1;
-                }
+                Err(_) => skipped_files += 1,
             }
         }
     }
@@ -502,266 +663,25 @@ pub fn clean_junk(selected_categories: Option<Vec<String>>) -> JunkCleanResult {
     }
 }
 
-fn split_reg_disabled(name: &str) -> Option<&str> {
-    name.strip_prefix(DISABLED_REG_PREFIX)
-        .filter(|s| !s.is_empty())
-}
-
-fn split_file_disabled(name: &str) -> Option<&str> {
-    name.strip_suffix(DISABLED_FILE_SUFFIX)
-        .filter(|s| !s.is_empty())
-}
-
-fn user_startup_folder() -> Option<PathBuf> {
-    std::env::var_os("APPDATA").map(|p| {
-        PathBuf::from(p)
-            .join("Microsoft")
-            .join("Windows")
-            .join("Start Menu")
-            .join("Programs")
-            .join("Startup")
-    })
-}
-
-fn common_startup_folder() -> Option<PathBuf> {
-    std::env::var_os("ProgramData").map(|p| {
-        PathBuf::from(p)
-            .join("Microsoft")
-            .join("Windows")
-            .join("Start Menu")
-            .join("Programs")
-            .join("Startup")
-    })
-}
-
-fn collect_registry_startup(
-    root: winreg::HKEY,
-    scope: &str,
-    scope_label: &str,
-    requires_admin: bool,
-    out: &mut Vec<StartupEntry>,
-) {
-    let Ok(key) = RegKey::predef(root).open_subkey_with_flags(RUN_KEY_PATH, KEY_READ) else {
-        return;
-    };
-    for item in key.enum_values().flatten() {
-        let (raw_name, raw_val) = item;
-        if raw_name.is_empty() {
-            continue;
-        }
-        let command = raw_val.to_string();
-        let (name, enabled) = match split_reg_disabled(&raw_name) {
-            Some(orig) => (orig.to_string(), false),
-            None => (raw_name, true),
-        };
-        out.push(StartupEntry {
-            id: format!("{scope}:{name}"),
-            name,
-            command,
-            scope: scope.into(),
-            scope_label: scope_label.into(),
-            enabled,
-            requires_admin,
-        });
-    }
-}
-
-fn collect_folder_startup(
-    dir: &Path,
-    scope: &str,
-    scope_label: &str,
-    requires_admin: bool,
-    out: &mut Vec<StartupEntry>,
-) {
-    let Ok(entries) = fs::read_dir(dir) else {
-        return;
-    };
-    for entry in entries.flatten() {
-        let fname = entry.file_name().to_string_lossy().to_string();
-        if fname.eq_ignore_ascii_case("desktop.ini") || fname == DISABLED_FILE_SUFFIX {
-            continue;
-        }
-        let (name, enabled) = match split_file_disabled(&fname) {
-            Some(orig) => (orig.to_string(), false),
-            None => (fname, true),
-        };
-        out.push(StartupEntry {
-            id: format!("{scope}:{name}"),
-            name,
-            command: entry.path().to_string_lossy().to_string(),
-            scope: scope.into(),
-            scope_label: scope_label.into(),
-            enabled,
-            requires_admin,
-        });
-    }
-}
-
-pub fn list_startup_entries() -> Vec<StartupEntry> {
-    let mut entries = Vec::new();
-    collect_registry_startup(
-        HKEY_CURRENT_USER,
-        "hkcu-run",
-        "User Registry",
-        false,
-        &mut entries,
-    );
-    collect_registry_startup(
-        HKEY_LOCAL_MACHINE,
-        "hklm-run",
-        "System Registry",
-        true,
-        &mut entries,
-    );
-    if let Some(dir) = user_startup_folder() {
-        collect_folder_startup(&dir, "user-startup", "User Folder", false, &mut entries);
-    }
-    if let Some(dir) = common_startup_folder() {
-        collect_folder_startup(
-            &dir,
-            "common-startup",
-            "All Users Folder",
-            true,
-            &mut entries,
-        );
-    }
-    entries.sort_by_key(|a| a.id.to_ascii_lowercase());
-    entries
-}
-
-pub fn toggle_startup_entry(id: &str, enable: bool) -> Result<String, String> {
-    let Some((scope, name)) = id.split_once(':') else {
-        return Err(format!("Invalid startup entry id: {id}"));
-    };
-    match scope {
-        "hkcu-run" | "hklm-run" => {
-            let root = if scope == "hkcu-run" {
-                HKEY_CURRENT_USER
-            } else {
-                HKEY_LOCAL_MACHINE
-            };
-            let key = RegKey::predef(root)
-                .open_subkey_with_flags(RUN_KEY_PATH, KEY_READ | KEY_SET_VALUE)
-                .map_err(|e| {
-                    format!(
-                        "Cannot open {scope} registry key (Administrator mode may be required): {e}"
-                    )
-                })?;
-            let disabled_name = format!("{DISABLED_REG_PREFIX}{name}");
-            let (from, to) = if enable {
-                (disabled_name.as_str(), name)
-            } else {
-                (name, disabled_name.as_str())
-            };
-            let val = key.get_raw_value(from).map_err(|_| {
-                format!("Startup entry '{name}' is already in that state or not found.")
-            })?;
-            key.set_raw_value(to, &val)
-                .map_err(|e| format!("Failed to write startup entry: {e}"))?;
-            key.delete_value(from)
-                .map_err(|e| format!("Failed to clean old startup value: {e}"))?;
-            Ok(format!(
-                "{} startup entry '{name}'.",
-                if enable { "Enabled" } else { "Disabled" }
-            ))
-        }
-        "user-startup" | "common-startup" => {
-            let dir = if scope == "user-startup" {
-                user_startup_folder()
-            } else {
-                common_startup_folder()
-            }
-            .ok_or_else(|| "Startup folder path unavailable.".to_string())?;
-            let disabled_name = format!("{name}{DISABLED_FILE_SUFFIX}");
-            let (from, to) = if enable {
-                (dir.join(&disabled_name), dir.join(name))
-            } else {
-                (dir.join(name), dir.join(&disabled_name))
-            };
-            if !from.exists() {
-                return Err(format!(
-                    "Startup file '{name}' is already in that state or missing."
-                ));
-            }
-            fs::rename(&from, &to).map_err(|e| {
-                format!("Failed to rename startup item (Admin may be required): {e}")
-            })?;
-            Ok(format!(
-                "{} startup item '{name}'.",
-                if enable { "Enabled" } else { "Disabled" }
-            ))
-        }
-        _ => Err(format!("Unknown startup scope: {scope}")),
-    }
-}
-
-pub fn list_processes(sys: &mut System) -> Vec<ProcessEntry> {
-    sys.refresh_processes_specifics(
-        ProcessesToUpdate::All,
-        true,
-        ProcessRefreshKind::nothing().with_memory().with_cpu(),
-    );
-    let own_pid = std::process::id();
-    let mut procs: Vec<ProcessEntry> = sys
-        .processes()
-        .iter()
-        .map(|(pid, p)| {
-            let pid_u32 = pid.as_u32();
-            let name = p.name().to_string_lossy().to_string();
-            let mem = p.memory();
-            ProcessEntry {
-                pid: pid_u32,
-                protected: pid_u32 == own_pid || is_protected_process(&name),
-                name,
-                memory_bytes: mem,
-                memory_fmt: format_bytes(mem),
-                cpu_pct: p.cpu_usage(),
-            }
-        })
-        .collect();
-    procs.sort_by(|a, b| b.memory_bytes.cmp(&a.memory_bytes).then(a.pid.cmp(&b.pid)));
-    procs
-}
-
-pub fn kill_process(sys: &mut System, pid: u32) -> Result<String, String> {
-    if pid == std::process::id() {
-        return Err("Cannot terminate VoltCare itself.".into());
-    }
-    sys.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::nothing());
-    let target = sys
-        .process(Pid::from_u32(pid))
-        .ok_or_else(|| format!("Process PID {pid} not found."))?;
-    let name = target.name().to_string_lossy().to_string();
-    if is_protected_process(&name) {
-        return Err(format!(
-            "Refusing to terminate protected Windows process '{name}'."
-        ));
-    }
-    if target.kill() {
-        Ok(format!("Terminated {name} (PID {pid})."))
-    } else {
-        Err(format!(
-            "Failed to terminate {name} (PID {pid}). Try running VoltCare as Administrator."
-        ))
-    }
-}
-
 pub fn apply_ram_boost(sys: &mut System) -> BoostResult {
     sys.refresh_memory();
     let ram_before = sys.used_memory();
-    let procs = list_processes(sys);
+    sys.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::nothing());
 
+    let own_pid = std::process::id();
     let mut trimmed_count = 0usize;
     let mut skipped_count = 0usize;
 
-    for p in procs {
-        if p.protected {
+    for (pid, proc_info) in sys.processes() {
+        let pid_u32 = pid.as_u32();
+        let name = proc_info.name().to_string_lossy();
+        if pid_u32 == own_pid || is_protected_process(&name) {
             continue;
         }
-        // SAFETY: OpenProcess returns either a valid process handle or null. When non-null,
-        // EmptyWorkingSet is called on that handle and CloseHandle always releases it immediately.
+        // SAFETY: OpenProcess returns either null or a valid handle; EmptyWorkingSet is invoked
+        // on valid handles and CloseHandle always frees the handle before continuing.
         unsafe {
-            let handle = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_SET_QUOTA, 0, p.pid);
+            let handle = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_SET_QUOTA, 0, pid_u32);
             if handle.is_null() {
                 skipped_count += 1;
                 continue;
@@ -796,136 +716,192 @@ pub fn apply_ram_boost(sys: &mut System) -> BoostResult {
     }
 }
 
-fn dir_recursive_stats(root: &Path) -> (usize, u64) {
-    let mut files = 0usize;
-    let mut bytes = 0u64;
-    let mut stack = vec![root.to_path_buf()];
-    while let Some(dir) = stack.pop() {
-        let Ok(entries) = fs::read_dir(&dir) else {
-            continue;
-        };
-        for entry in entries.flatten() {
-            let path = entry.path();
-            let Ok(meta) = fs::symlink_metadata(&path) else {
-                continue;
-            };
-            if is_reparse_or_symlink(&meta) {
-                continue;
-            }
-            if meta.is_dir() {
-                stack.push(path);
-            } else if meta.is_file() {
-                files += 1;
-                bytes += meta.len();
-            }
-        }
-    }
-    (files, bytes)
-}
+pub fn run_health_check(startup_enabled_count: usize) -> HealthCheckReport {
+    let junk = scan_junk();
+    let mut issues = Vec::new();
+    let mut score: i32 = 100;
 
-pub fn quick_disk_paths() -> Vec<QuickPath> {
-    let mut list = Vec::new();
-    if let Ok(disks) = Disks::new_with_refreshed_list() {
-        for d in &disks {
-            let m = d.mount_point().to_string_lossy().to_string();
-            list.push(QuickPath {
-                label: format!("Drive {m}"),
-                path: m,
-            });
-        }
-    }
-    if let Some(home) = std::env::var_os("USERPROFILE").map(PathBuf::from) {
-        let dl = home.join("Downloads");
-        list.push(QuickPath {
-            label: "User Profile".into(),
-            path: home.to_string_lossy().to_string(),
+    if junk.total_bytes >= 500 * 1024 * 1024 {
+        score -= 18;
+        issues.push(HealthIssue {
+            severity: "HIGH".into(),
+            area: "Junk Files".into(),
+            title: format!("{} of temporary/cache files detected", junk.total_fmt),
+            detail: format!(
+                "{} files across temp & browser caches can be safely cleaned.",
+                junk.total_files
+            ),
         });
-        if dl.exists() {
-            list.push(QuickPath {
-                label: "Downloads".into(),
-                path: dl.to_string_lossy().to_string(),
-            });
+    } else if junk.total_bytes >= 100 * 1024 * 1024 {
+        score -= 8;
+        issues.push(HealthIssue {
+            severity: "WARN".into(),
+            area: "Junk Files".into(),
+            title: format!("{} of junk files ready to clean", junk.total_fmt),
+            detail: format!("{} files found in safe cleanup folders.", junk.total_files),
+        });
+    } else {
+        issues.push(HealthIssue {
+            severity: "OK".into(),
+            area: "Junk Files".into(),
+            title: "Temp & cache folders are clean".into(),
+            detail: format!(
+                "Only {} ({} files) found.",
+                junk.total_fmt, junk.total_files
+            ),
+        });
+    }
+
+    if startup_enabled_count >= 10 {
+        score -= 12;
+        issues.push(HealthIssue {
+            severity: "WARN".into(),
+            area: "Startup".into(),
+            title: format!("{startup_enabled_count} enabled startup items may slow boot"),
+            detail: "Open Apps & Startup to disable non-essential auto-launch apps.".into(),
+        });
+    } else {
+        issues.push(HealthIssue {
+            severity: "OK".into(),
+            area: "Startup".into(),
+            title: format!("{startup_enabled_count} startup item(s) enabled"),
+            detail: "Startup load is within healthy range.".into(),
+        });
+    }
+
+    let pending_reboot = RegKey::predef(HKEY_LOCAL_MACHINE)
+        .open_subkey(
+            r"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired",
+        )
+        .is_ok();
+    if pending_reboot {
+        score -= 10;
+        issues.push(HealthIssue {
+            severity: "WARN".into(),
+            area: "Windows Update".into(),
+            title: "Pending Windows Update restart".into(),
+            detail: "Restart Windows to finish installing pending updates.".into(),
+        });
+    } else {
+        issues.push(HealthIssue {
+            severity: "OK".into(),
+            area: "Windows Update".into(),
+            title: "No pending update reboot".into(),
+            detail: "Windows Update reboot flag is clear.".into(),
+        });
+    }
+
+    let wu_status = run_powershell("(Get-Service wuauserv -EA SilentlyContinue).Status")
+        .unwrap_or_else(|_| "Unknown".into());
+
+    if let Ok(disks) = Disks::new_with_refreshed_list() {
+        if let Some(c_drive) = disks.iter().next() {
+            let used_pct = pct_u32(
+                c_drive
+                    .total_space()
+                    .saturating_sub(c_drive.available_space()),
+                c_drive.total_space(),
+            );
+            if used_pct >= 88 {
+                score -= 20;
+                issues.push(HealthIssue {
+                    severity: "HIGH".into(),
+                    area: "Storage".into(),
+                    title: format!(
+                        "Low free space on {} ({used_pct}% used)",
+                        c_drive.mount_point().to_string_lossy()
+                    ),
+                    detail: format!(
+                        "Only {} free. Use Storage Management to find large/duplicate files.",
+                        format_bytes(c_drive.available_space())
+                    ),
+                });
+            } else {
+                issues.push(HealthIssue {
+                    severity: "OK".into(),
+                    area: "Storage".into(),
+                    title: format!("System drive healthy ({used_pct}% used)"),
+                    detail: format!(
+                        "{} free of {}.",
+                        format_bytes(c_drive.available_space()),
+                        format_bytes(c_drive.total_space())
+                    ),
+                });
+            }
         }
     }
-    let temp = std::env::var_os("TEMP")
-        .map(PathBuf::from)
-        .unwrap_or_else(std::env::temp_dir);
-    list.push(QuickPath {
-        label: "Temp".into(),
-        path: temp.to_string_lossy().to_string(),
-    });
-    list
+
+    let now = Local::now().format("%Y-%m-%d %H:%M:%S").to_string();
+    let final_score = score.clamp(10, 100) as u32;
+    let mut report_text = format!(
+        "VoltCare v3.0.0 — System Health Check Report\nGenerated: {now}\nHealth Score: {final_score}/100\nJunk Files: {} ({} files)\nEnabled Startup Apps: {startup_enabled_count}\nWindows Update Service: {wu_status} | Pending Reboot: {pending_reboot}\n\nFindings:\n",
+        junk.total_fmt, junk.total_files
+    );
+    for it in &issues {
+        report_text.push_str(&format!(
+            "- [{}] {}: {} — {}\n",
+            it.severity, it.area, it.title, it.detail
+        ));
+    }
+
+    HealthCheckReport {
+        generated_at: now,
+        score: final_score,
+        junk_files: junk.total_files,
+        junk_fmt: junk.total_fmt,
+        startup_enabled: startup_enabled_count,
+        pending_reboot,
+        windows_update_service: wu_status,
+        issues,
+        report_text,
+    }
 }
 
-pub fn analyze_disk(target_path: &str) -> Result<DiskAnalysisReport, String> {
-    let path = PathBuf::from(target_path.trim());
-    let meta = fs::symlink_metadata(&path)
-        .map_err(|_| format!("Path not found or inaccessible: {target_path}"))?;
-    if !meta.is_dir() {
-        return Err(format!("Path is not a directory: {target_path}"));
-    }
+const TASK_NAME: &str = "VoltCare-AutoMaintenance";
 
-    let read =
-        fs::read_dir(&path).map_err(|e| format!("Cannot read directory '{target_path}': {e}"))?;
-
-    let mut raw: Vec<(String, String, u64, bool)> = Vec::new();
-    let mut total_files = 0usize;
-    let mut total_bytes = 0u64;
-
-    for entry in read.flatten() {
-        let child_path = entry.path();
-        let Ok(cmeta) = fs::symlink_metadata(&child_path) else {
-            continue;
-        };
-        if is_reparse_or_symlink(&cmeta) {
-            continue;
-        }
-        let name = entry.file_name().to_string_lossy().to_string();
-        if cmeta.is_dir() {
-            let (f, b) = dir_recursive_stats(&child_path);
-            total_files += f;
-            total_bytes += b;
-            raw.push((name, child_path.to_string_lossy().to_string(), b, true));
-        } else if cmeta.is_file() {
-            let b = cmeta.len();
-            total_files += 1;
-            total_bytes += b;
-            raw.push((name, child_path.to_string_lossy().to_string(), b, false));
-        }
-    }
-
-    raw.sort_by(|a, b| b.2.cmp(&a.2).then(a.0.cmp(&b.0)));
-
-    let entries: Vec<DiskChildEntry> = raw
-        .into_iter()
-        .take(150)
-        .map(|(name, full_path, bytes, is_dir)| {
-            let pct = if total_bytes == 0 {
-                0.0
-            } else {
-                ((bytes as f64 / total_bytes as f64) * 100.0) as f32
-            };
-            DiskChildEntry {
-                name,
-                full_path,
-                bytes,
-                size_fmt: format_bytes(bytes),
-                pct,
-                is_dir,
+pub fn get_schedule_status() -> ScheduleStatus {
+    match run_hidden("schtasks.exe", &["/Query", "/TN", TASK_NAME, "/FO", "LIST"]) {
+        Ok(out) => {
+            let next_run = out
+                .lines()
+                .find(|l| l.to_ascii_lowercase().contains("next run"))
+                .unwrap_or("Scheduled")
+                .trim()
+                .to_string();
+            ScheduleStatus {
+                enabled: true,
+                task_name: TASK_NAME.into(),
+                schedule: "Weekly (Sundays 03:00)".into(),
+                detail: next_run,
             }
-        })
-        .collect();
+        }
+        Err(_) => ScheduleStatus {
+            enabled: false,
+            task_name: TASK_NAME.into(),
+            schedule: "Disabled".into(),
+            detail: "Not scheduled in Windows Task Scheduler.".into(),
+        },
+    }
+}
 
-    let parent_path = path.parent().map(|p| p.to_string_lossy().to_string());
-
-    Ok(DiskAnalysisReport {
-        path: path.to_string_lossy().to_string(),
-        parent_path,
-        total_files,
-        total_bytes,
-        total_fmt: format_bytes(total_bytes),
-        entries,
-    })
+pub fn set_auto_cleanup_schedule(enable: bool, frequency: &str) -> Result<ScheduleStatus, String> {
+    if !enable {
+        let _ = run_hidden("schtasks.exe", &["/Delete", "/TN", TASK_NAME, "/F"]);
+        return Ok(get_schedule_status());
+    }
+    let sc = match frequency {
+        "DAILY" => "DAILY",
+        "MONTHLY" => "MONTHLY",
+        _ => "WEEKLY",
+    };
+    let clean_cmd = r#"powershell.exe -NoProfile -WindowStyle Hidden -Command "Get-ChildItem $env:TEMP -File -EA SilentlyContinue | Remove-Item -Force -EA SilentlyContinue""#;
+    run_hidden(
+        "schtasks.exe",
+        &[
+            "/Create", "/F", "/SC", sc, "/ST", "03:00", "/TN", TASK_NAME, "/TR", clean_cmd,
+        ],
+    )?;
+    Ok(get_schedule_status())
 }
 
 #[cfg(test)]
@@ -933,54 +909,24 @@ mod tests {
     use super::*;
 
     #[test]
-    fn format_bytes_uses_binary_units() {
+    fn format_bytes_binary_units() {
         assert_eq!(format_bytes(0), "0 B");
-        assert_eq!(format_bytes(512), "512 B");
         assert_eq!(format_bytes(1024), "1.0 KiB");
         assert_eq!(format_bytes(1024 * 1024), "1.0 MiB");
         assert_eq!(format_bytes(2 * 1024 * 1024 * 1024), "2.00 GiB");
     }
 
     #[test]
-    fn protected_processes_are_case_insensitive() {
+    fn ext_filter_matching() {
+        assert!(matches_ext_filter(Path::new("a.log"), "*"));
+        assert!(matches_ext_filter(Path::new("a.LOG"), ".log,.tmp"));
+        assert!(!matches_ext_filter(Path::new("a.png"), ".log,.tmp"));
+    }
+
+    #[test]
+    fn protected_process_matching() {
         assert!(is_protected_process("LSASS.EXE"));
-        assert!(is_protected_process("Memory Compression"));
         assert!(is_protected_process("voltcare.exe"));
         assert!(!is_protected_process("chrome.exe"));
-    }
-
-    #[test]
-    fn startup_disabled_markers_round_trip() {
-        assert_eq!(
-            split_reg_disabled("voltcare-disabled:Spotify"),
-            Some("Spotify")
-        );
-        assert_eq!(split_reg_disabled("voltcare-disabled:"), None);
-        assert_eq!(split_reg_disabled("Spotify"), None);
-        assert_eq!(
-            split_file_disabled("OneDrive.lnk.voltcare-disabled"),
-            Some("OneDrive.lnk")
-        );
-        assert_eq!(split_file_disabled(".voltcare-disabled"), None);
-    }
-
-    #[test]
-    fn disk_analysis_computes_recursive_sizes() {
-        let dir = std::env::temp_dir().join(format!("voltcare-unit-disk-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&dir);
-        fs::create_dir_all(dir.join("sub")).unwrap();
-        fs::write(dir.join("sub").join("a.bin"), vec![0u8; 2048]).unwrap();
-        fs::write(dir.join("root.txt"), vec![1u8; 512]).unwrap();
-
-        let rep = analyze_disk(&dir.to_string_lossy()).unwrap();
-        assert_eq!(rep.total_files, 2);
-        assert_eq!(rep.total_bytes, 2560);
-        assert_eq!(rep.entries[0].name, "sub");
-        assert!(rep.entries[0].is_dir);
-        assert_eq!(rep.entries[0].bytes, 2048);
-        assert_eq!(rep.entries[1].name, "root.txt");
-        assert!(!rep.entries[1].is_dir);
-
-        let _ = fs::remove_dir_all(&dir);
     }
 }

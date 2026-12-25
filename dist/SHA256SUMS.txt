@@ -1,0 +1,2 @@
+951005d0de084802cdf51da568a1ed20c78f409dbdcb91e6511ec057db44a8d5  voltcare.exe
+51ca195bf28a9b27d853bd8d341e2fbcf6637f2c092a902f6aeb853958ea4a6d  VoltCare-v2.0.0-Windows-x64.zip

@@ -1,20 +1,36 @@
 <!DOCTYPE html>
 <!--
-  VoltCare — 100% Offline Windows PC Manager Desktop App
+  VoltCare v3.0 — Complete Windows 11 Fluent Design PC Manager Alternative
   Author: YounesBDz (https://github.com/YounesBDz)
   Repository: https://github.com/YounesBDz/voltcare
   License: MIT
 -->
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VoltCare — Offline Windows PC Manager</title>
+  <title>VoltCare v3.0 — Windows PC Manager</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Sidebar -->
+  <!-- MINI FLOATING TOOLBAR MODE -->
+  <div id="mini-toolbar" class="mini-toolbar hidden">
+    <div class="mini-left">
+      <div class="mini-logo">V</div>
+      <div class="mini-metrics">
+        <span>RAM <strong id="mini-ram" class="mono">--%</strong></span>
+        <span>CPU <strong id="mini-cpu" class="mono">--%</strong></span>
+      </div>
+    </div>
+    <div class="mini-actions">
+      <button id="btn-mini-boost" class="btn btn-accent btn-xs" type="button">Boost</button>
+      <button id="btn-mini-expand" class="btn btn-outline btn-xs" type="button" title="Expand VoltCare">Expand</button>
+    </div>
+  </div>
+
+  <!-- FULL DESKTOP SHELL -->
+  <div id="app-shell" class="app-shell">
+    <!-- Fluent Sidebar -->
     <aside class="sidebar" aria-label="Primary Navigation">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
@@ -24,31 +40,20 @@
         </div>
         <div class="brand-text">
           <div class="brand-title">VoltCare</div>
-          <div class="brand-sub">Offline PC Manager</div>
+          <div class="brand-sub">PC Manager · v3.0</div>
         </div>
       </div>
 
       <nav class="nav-list">
-        <button class="nav-btn active" data-view="dashboard" type="button">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-          <span>Health Dashboard</span>
-        </button>
-        <button class="nav-btn" data-view="junk" type="button">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
-          <span>Junk Cleaner</span>
-        </button>
-        <button class="nav-btn" data-view="startup" type="button">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
-          <span>Startup Apps</span>
-        </button>
-        <button class="nav-btn" data-view="processes" type="button">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-          <span>Processes &amp; RAM</span>
-        </button>
-        <button class="nav-btn" data-view="disk" type="button">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-          <span>Disk Analyzer</span>
-        </button>
+        <button class="nav-btn active" data-view="dashboard" type="button"><span>Dashboard</span></button>
+        <button class="nav-btn" data-view="optimize" type="button"><span>PC Optimization</span></button>
+        <button class="nav-btn" data-view="health" type="button"><span>Health Check</span></button>
+        <button class="nav-btn" data-view="storage" type="button"><span>Storage</span></button>
+        <button class="nav-btn" data-view="apps" type="button"><span>Apps &amp; Startup</span></button>
+        <button class="nav-btn" data-view="security" type="button"><span>Security</span></button>
+        <button class="nav-btn" data-view="repair" type="button"><span>Windows Repair</span></button>
+        <button class="nav-btn" data-view="toolbox" type="button"><span>Toolbox</span></button>
+        <button class="nav-btn" data-view="logs" type="button"><span>Logs &amp; Schedule</span></button>
       </nav>
 
       <div class="sidebar-footer">
@@ -56,39 +61,33 @@
           <span class="dot"></span>
           <span id="admin-pill-text">Checking...</span>
         </div>
-        <button id="btn-relaunch-admin" class="btn btn-outline btn-sm hidden" type="button">
-          <span class="btn-label">Relaunch as Admin</span>
-        </button>
+        <button id="btn-relaunch-admin" class="btn btn-outline btn-sm hidden" type="button">Relaunch as Admin</button>
         <button id="btn-open-github" class="github-link-btn" type="button" title="Open https://github.com/YounesBDz/voltcare">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
-            <path fill-rule="evenodd" d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
-          </svg>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path fill-rule="evenodd" d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
           <span class="gh-meta">
             <strong>YounesBDz/voltcare</strong>
-            <small>v2.0.0 · MIT License</small>
+            <small>v3.0.0 · MIT License</small>
           </span>
         </button>
       </div>
     </aside>
 
-    <!-- Main Workspace -->
+    <!-- Main Content -->
     <main class="main-content">
       <header class="topbar">
         <div class="topbar-title-wrap">
-          <h1 id="page-title" class="page-title">PC Health Dashboard</h1>
+          <h1 id="page-title" class="page-title">Dashboard</h1>
           <p id="page-subtitle" class="page-subtitle">Detecting Windows system...</p>
         </div>
         <div class="topbar-actions">
-          <span class="live-dot" title="Live telemetry active"></span>
+          <span class="live-dot" title="Real-time telemetry"></span>
           <span id="live-clock" class="mono muted">--:--:--</span>
-          <button id="btn-refresh-now" class="btn btn-outline btn-sm" type="button">
-            <span class="spinner hidden"></span>
-            <span class="btn-label">Refresh</span>
-          </button>
+          <button id="btn-theme-toggle" class="btn btn-outline btn-sm" type="button" title="Switch Dark / Light Theme">Light Theme</button>
+          <button id="btn-mini-mode" class="btn btn-outline btn-sm" type="button" title="Floating Mini Toolbar">Mini Bar</button>
         </div>
       </header>
 
-      <!-- VIEW 1: HEALTH DASHBOARD -->
+      <!-- 1. DASHBOARD -->
       <section id="view-dashboard" class="view active">
         <div class="hero-card">
           <div class="score-block">
@@ -97,206 +96,427 @@
               <span class="score-label">HEALTH</span>
             </div>
             <div>
-              <h2 class="hero-heading">Windows PC Care &amp; Boost</h2>
-              <p id="health-summary" class="muted">100% offline · zero telemetry · dry-run safe by default</p>
+              <h2 class="hero-heading">Windows PC Overview</h2>
+              <p id="hero-rec" class="muted">Monitoring live CPU, RAM, Disk, Network &amp; Thermals...</p>
             </div>
           </div>
           <div class="hero-actions">
-            <button id="btn-dash-boost" class="btn btn-emerald" type="button">
+            <button id="btn-dash-boost" class="btn btn-accent" type="button">
               <span class="spinner hidden"></span>
-              <span class="btn-label">Boost RAM Now</span>
+              <span class="btn-label">One-Click PC Boost</span>
             </button>
-            <button id="btn-dash-scan-junk" class="btn btn-outline" type="button">
-              <span class="spinner hidden"></span>
-              <span class="btn-label">Scan Junk Files</span>
-            </button>
+            <button id="btn-dash-health" class="btn btn-outline" type="button">Run Health Check</button>
           </div>
         </div>
 
-        <div class="grid-4">
+        <div class="grid-5">
           <article class="metric-card">
-            <div class="metric-head">
-              <span class="metric-label">Memory (RAM)</span>
-              <span id="dash-ram-pct" class="badge">--%</span>
-            </div>
-            <div id="dash-ram-used" class="metric-value mono">--</div>
-            <div class="bar-track"><div id="dash-ram-bar" class="bar-fill"></div></div>
-            <div id="dash-ram-foot" class="metric-foot">Calculating...</div>
+            <div class="metric-head"><span class="metric-label">CPU</span><span id="d-cpu-cores" class="badge">--T</span></div>
+            <div id="d-cpu-val" class="metric-value mono">--%</div>
+            <div class="bar-track"><div id="d-cpu-bar" class="bar-fill"></div></div>
+            <div id="d-cpu-name" class="metric-foot truncate">--</div>
           </article>
-
           <article class="metric-card">
-            <div class="metric-head">
-              <span class="metric-label">CPU Load</span>
-              <span id="dash-cpu-cores" class="badge">--T</span>
-            </div>
-            <div id="dash-cpu-pct" class="metric-value mono">--%</div>
-            <div class="bar-track"><div id="dash-cpu-bar" class="bar-fill cyan"></div></div>
-            <div id="dash-cpu-name" class="metric-foot truncate">Detecting CPU...</div>
+            <div class="metric-head"><span class="metric-label">Memory</span><span id="d-ram-pct" class="badge">--%</span></div>
+            <div id="d-ram-val" class="metric-value mono">--</div>
+            <div class="bar-track"><div id="d-ram-bar" class="bar-fill emerald"></div></div>
+            <div id="d-ram-foot" class="metric-foot">--</div>
           </article>
-
           <article class="metric-card">
-            <div class="metric-head">
-              <span class="metric-label">Junk Found</span>
-              <span id="dash-junk-count" class="badge warn">Not scanned</span>
-            </div>
-            <div id="dash-junk-size" class="metric-value mono">--</div>
-            <div class="metric-foot">Temp, Recycle Bin, Chrome &amp; Edge cache</div>
+            <div class="metric-head"><span class="metric-label">System Disk</span><span id="d-disk-pct" class="badge">--%</span></div>
+            <div id="d-disk-val" class="metric-value mono">--</div>
+            <div class="bar-track"><div id="d-disk-bar" class="bar-fill warn"></div></div>
+            <div id="d-disk-foot" class="metric-foot">--</div>
           </article>
-
           <article class="metric-card">
-            <div class="metric-head">
-              <span class="metric-label">Running Processes</span>
-              <span class="badge">Live</span>
-            </div>
-            <div id="dash-proc-count" class="metric-value mono">--</div>
-            <div class="metric-foot">Protected OS processes excluded from Boost</div>
+            <div class="metric-head"><span class="metric-label">Network</span><span class="badge">Live</span></div>
+            <div id="d-net-val" class="metric-value mono">-- KB/s</div>
+            <div id="d-net-foot" class="metric-foot mono">Down -- · Up --</div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-head"><span class="metric-label">Temperature</span><span class="badge">Sensor</span></div>
+            <div id="d-temp-val" class="metric-value mono">--</div>
+            <div id="d-temp-foot" class="metric-foot truncate">--</div>
           </article>
         </div>
 
         <div class="grid-2">
           <article class="panel">
             <div class="panel-head">
-              <h3>Storage Drives</h3>
-              <button class="link-btn" data-jump="disk" type="button">Open Disk Analyzer &rarr;</button>
+              <h3>Real-Time CPU &amp; RAM Monitor</h3>
+              <span class="badge">Live Chart (60s)</span>
             </div>
-            <div id="dash-drives" class="stack-list">
-              <div class="muted small">Scanning drives...</div>
+            <canvas id="perf-chart" class="chart-canvas" width="520" height="145"></canvas>
+            <div class="chart-legend">
+              <span><i class="swatch blue"></i>CPU %</span>
+              <span><i class="swatch emerald"></i>RAM %</span>
+            </div>
+          </article>
+          <article class="panel">
+            <div class="panel-head">
+              <h3>Intelligent Recommendations</h3>
+              <span id="d-proc-count" class="badge">-- procs</span>
+            </div>
+            <ul id="d-recs" class="rec-list"></ul>
+          </article>
+        </div>
+
+        <div class="grid-2">
+          <article class="panel">
+            <div class="panel-head">
+              <h3>Storage Volumes</h3>
+              <button class="link-btn" data-jump="storage" type="button">Manage Storage &rarr;</button>
+            </div>
+            <div id="d-drives" class="stack-list"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head">
+              <h3>Top Memory Applications</h3>
+              <button class="link-btn" data-jump="apps" type="button">Manage Apps &rarr;</button>
+            </div>
+            <div id="d-top-procs" class="stack-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 2. PC OPTIMIZATION -->
+      <section id="view-optimize" class="view">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Safe Junk, Temp &amp; Browser Cache Cleaner</h3>
+              <p class="muted small">Previews every category before deleting. Never follows symlinks or deletes personal documents.</p>
+            </div>
+            <div class="inline-actions">
+              <button id="btn-junk-scan" class="btn btn-outline btn-sm" type="button"><span class="spinner hidden"></span><span class="btn-label">Scan Junk</span></button>
+              <button id="btn-junk-clean" class="btn btn-accent btn-sm" type="button" disabled><span class="spinner hidden"></span><span class="btn-label">Clean Selected</span></button>
+              <button id="btn-opt-boost" class="btn btn-emerald btn-sm" type="button"><span class="spinner hidden"></span><span class="btn-label">Optimize RAM</span></button>
+            </div>
+          </div>
+          <div id="junk-cats" class="cat-grid"><div class="muted small">Click "Scan Junk" to inspect temp, Windows junk, app crash dumps &amp; Chrome/Edge/Brave caches.</div></div>
+        </div>
+
+        <div class="grid-2">
+          <article class="panel">
+            <div class="panel-head">
+              <h3>Custom Cleanup Rules</h3>
+              <span class="badge">Saved Offline</span>
+            </div>
+            <div class="inline-actions" style="margin-bottom:10px;">
+              <input id="rule-label" class="input-box" placeholder="Rule label (e.g. Build Logs)" />
+              <input id="rule-path" class="input-box flex-1 mono" placeholder="Folder path" />
+              <input id="rule-ext" class="input-box" style="min-width:110px;width:120px;" placeholder=".log,.tmp or *" value=".log,.tmp" />
+              <button id="btn-add-rule" class="btn btn-outline btn-sm" type="button">Add Rule</button>
+            </div>
+            <div id="custom-rules-list" class="stack-list"><div class="muted small">No custom rules yet.</div></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head">
+              <h3>Largest Junk Files Preview</h3>
+              <span id="junk-total-badge" class="badge">0 files</span>
+            </div>
+            <div id="junk-preview-table" class="table-wrap"><div class="muted small" style="padding:12px;">Run a scan to preview files.</div></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 3. HEALTH CHECK -->
+      <section id="view-health" class="view">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Comprehensive System Health Check</h3>
+              <p id="hc-meta" class="muted small">Scans junk files, startup impact, Windows Update status, pending reboot &amp; system drive health.</p>
+            </div>
+            <div class="inline-actions">
+              <button id="btn-run-hc" class="btn btn-accent btn-sm" type="button"><span class="spinner hidden"></span><span class="btn-label">Run Health Check</span></button>
+              <button id="btn-save-hc" class="btn btn-outline btn-sm" type="button" disabled>Export Report .TXT</button>
+              <button id="btn-hc-wu" class="btn btn-outline btn-sm" type="button">Open Windows Update</button>
+            </div>
+          </div>
+          <div id="hc-issues" class="stack-list"><div class="muted small">Click "Run Health Check" to audit your Windows system.</div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Detailed Health Report</h3><span id="hc-saved-path" class="muted small mono"></span></div>
+          <pre id="hc-raw" class="report-pre">No health check run yet.</pre>
+        </div>
+      </section>
+
+      <!-- 4. STORAGE MANAGEMENT -->
+      <section id="view-storage" class="view">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="filter-pills" id="storage-subtabs">
+              <button class="filter-pill active" data-stab="analyzer" type="button">Disk Analyzer</button>
+              <button class="filter-pill" data-stab="large" type="button">Large File Finder</button>
+              <button class="filter-pill" data-stab="dups" type="button">Duplicate Finder (SHA-256)</button>
+              <button class="filter-pill" data-stab="downloads" type="button">Downloads Analyzer</button>
+            </div>
+            <div class="inline-actions">
+              <label class="toggle-chip">
+                <input type="checkbox" id="chk-storage-sense" />
+                <span>Windows Storage Sense</span>
+              </label>
+              <button id="btn-open-ss" class="btn btn-outline btn-xs" type="button">Settings</button>
+            </div>
+          </div>
+
+          <div id="stab-analyzer" class="subtab active">
+            <div id="disk-quick-pills" class="filter-pills" style="margin-bottom:10px;"></div>
+            <div class="disk-bar-row">
+              <button id="btn-disk-up" class="btn btn-outline btn-sm" type="button" disabled>&uarr; Up</button>
+              <input id="disk-path-input" class="input-box flex-1 mono" placeholder="C:\Users" />
+              <button id="btn-disk-scan" class="btn btn-accent btn-sm" type="button"><span class="spinner hidden"></span><span class="btn-label">Analyze</span></button>
+            </div>
+            <div id="disk-summary" class="muted small mono" style="margin:10px 0;">Choose a drive or folder to visualize disk usage.</div>
+            <div id="disk-results" class="stack-list"></div>
+          </div>
+
+          <div id="stab-large" class="subtab">
+            <div class="disk-bar-row" style="margin-bottom:10px;">
+              <input id="large-path" class="input-box flex-1 mono" placeholder="Folder to scan (e.g. C:\Users\...)" />
+              <input id="large-min-mb" class="input-box" style="min-width:95px;width:105px;" type="number" min="1" value="100" title="Minimum size in MB" />
+              <span class="muted small">MB+</span>
+              <button id="btn-large-scan" class="btn btn-accent btn-sm" type="button"><span class="spinner hidden"></span><span class="btn-label">Find Large Files</span></button>
+            </div>
+            <div id="large-results" class="table-wrap"><div class="muted small" style="padding:12px;">Click "Find Large Files" to locate oversized files safely.</div></div>
+          </div>
+
+          <div id="stab-dups" class="subtab">
+            <div class="disk-bar-row" style="margin-bottom:10px;">
+              <input id="dup-path" class="input-box flex-1 mono" placeholder="Folder to scan for exact SHA-256 duplicates" />
+              <input id="dup-min-kb" class="input-box" style="min-width:95px;width:105px;" type="number" min="1" value="100" title="Minimum size in KB" />
+              <span class="muted small">KB+</span>
+              <button id="btn-dup-scan" class="btn btn-accent btn-sm" type="button"><span class="spinner hidden"></span><span class="btn-label">Find Duplicates</span></button>
+            </div>
+            <div id="dup-results" class="stack-list"><div class="muted small">Scans exact SHA-256 hashes. Never deletes without your confirmation.</div></div>
+          </div>
+
+          <div id="stab-downloads" class="subtab">
+            <div class="inline-actions" style="margin-bottom:10px;">
+              <button id="btn-dl-scan" class="btn btn-accent btn-sm" type="button"><span class="spinner hidden"></span><span class="btn-label">Analyze Downloads Folder</span></button>
+              <span id="dl-summary" class="muted small mono"></span>
+            </div>
+            <div id="dl-results" class="cat-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. APPLICATION MANAGEMENT -->
+      <section id="view-apps" class="view">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="filter-pills" id="apps-subtabs">
+              <button class="filter-pill active" data-atab="installed" type="button">Installed Apps</button>
+              <button class="filter-pill" data-atab="startup" type="button">Startup Apps</button>
+              <button class="filter-pill" data-atab="processes" type="button">Running Processes</button>
+            </div>
+            <input id="apps-search" class="input-box" type="search" placeholder="Search apps, startup, or processes..." />
+          </div>
+
+          <div id="atab-installed" class="subtab active">
+            <div class="inline-actions" style="margin-bottom:10px;">
+              <button id="btn-apps-refresh" class="btn btn-outline btn-sm" type="button"><span class="spinner hidden"></span><span class="btn-label">Refresh Installed Apps</span></button>
+              <span id="apps-count" class="badge">-- apps</span>
+            </div>
+            <div id="installed-apps-table" class="table-wrap"><div class="muted small" style="padding:12px;">Loading installed applications...</div></div>
+            <div id="leftovers-box" class="panel hidden" style="margin-top:12px;">
+              <div class="panel-head">
+                <h3 id="leftovers-title">Deep Uninstall Leftover Scan</h3>
+                <button id="btn-close-leftovers" class="btn btn-outline btn-xs" type="button">Close</button>
+              </div>
+              <div id="leftovers-list" class="stack-list"></div>
+            </div>
+          </div>
+
+          <div id="atab-startup" class="subtab">
+            <div class="inline-actions" style="margin-bottom:10px;">
+              <button id="btn-startup-refresh" class="btn btn-outline btn-sm" type="button"><span class="spinner hidden"></span><span class="btn-label">Refresh Startup</span></button>
+              <span class="muted small">Reversible ON/OFF toggles (uses voltcare-disabled markers).</span>
+            </div>
+            <div id="startup-list" class="stack-list"></div>
+          </div>
+
+          <div id="atab-processes" class="subtab">
+            <div class="inline-actions" style="margin-bottom:10px;">
+              <button id="btn-proc-refresh" class="btn btn-outline btn-sm" type="button"><span class="spinner hidden"></span><span class="btn-label">Refresh Processes</span></button>
+              <button id="btn-proc-boost" class="btn btn-emerald btn-sm" type="button"><span class="spinner hidden"></span><span class="btn-label">Trim RAM Working Sets</span></button>
+              <span class="muted small">High-resource apps (&gt;350 MiB RAM or &gt;15% CPU) are highlighted.</span>
+            </div>
+            <div id="proc-table-wrap" class="table-wrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. SECURITY & PROTECTION -->
+      <section id="view-security" class="view">
+        <div class="grid-2">
+          <article class="panel">
+            <div class="panel-head">
+              <h3>Microsoft Defender Integration</h3>
+              <button id="btn-sec-refresh" class="btn btn-outline btn-xs" type="button">Refresh</button>
+            </div>
+            <div id="sec-defender-info" class="stack-list" style="margin-bottom:12px;"></div>
+            <div class="inline-actions">
+              <button id="btn-def-quick" class="btn btn-accent btn-sm" type="button"><span class="spinner hidden"></span><span class="btn-label">Quick Virus Scan</span></button>
+              <button id="btn-def-full" class="btn btn-outline btn-sm" type="button">Full Scan</button>
+              <button id="btn-def-update" class="btn btn-outline btn-sm" type="button"><span class="spinner hidden"></span><span class="btn-label">Update Definitions</span></button>
+              <button class="btn btn-outline btn-sm tool-launch" data-tool="windows_security" type="button">Windows Security</button>
             </div>
           </article>
 
           <article class="panel">
             <div class="panel-head">
-              <h3>Top Memory Processes</h3>
-              <button class="link-btn" data-jump="processes" type="button">Manage All &rarr;</button>
+              <h3>Firewall, Updates &amp; Pop-up Control</h3>
             </div>
-            <div id="dash-top-procs" class="stack-list">
-              <div class="muted small">Loading processes...</div>
+            <div id="sec-fw-info" class="stack-list" style="margin-bottom:12px;"></div>
+            <div class="inline-actions">
+              <button class="btn btn-outline btn-sm tool-launch" data-tool="windows_update" type="button">Windows Update</button>
+              <button class="btn btn-outline btn-sm tool-launch" data-tool="notifications" type="button">App Pop-up &amp; Notification Settings</button>
             </div>
           </article>
         </div>
 
         <div class="panel">
           <div class="panel-head">
-            <h3>Activity Log</h3>
+            <h3>Network Latency &amp; Diagnostics</h3>
+            <button id="btn-net-diag" class="btn btn-accent btn-sm" type="button"><span class="spinner hidden"></span><span class="btn-label">Run Network Diagnostics</span></button>
           </div>
-          <div id="activity-log" class="log-box">
-            <div class="log-line muted">VoltCare ready. Click "Boost RAM Now" or open "Junk Cleaner" to inspect files before deleting.</div>
-          </div>
+          <div id="net-diag-results" class="cat-grid"><div class="muted small">Tests Router Gateway, Cloudflare (1.1.1.1) and Google (8.8.8.8) ping, jitter, and packet loss.</div></div>
         </div>
       </section>
 
-      <!-- VIEW 2: JUNK CLEANER -->
-      <section id="view-junk" class="view">
+      <!-- 7. WINDOWS REPAIR -->
+      <section id="view-repair" class="view">
+        <div class="grid-2">
+          <article class="panel">
+            <div class="panel-head"><h3>Safe Windows Repair &amp; Troubleshooting</h3></div>
+            <div class="stack-list">
+              <div class="row-item">
+                <div class="row-main"><div class="row-title">Repair Windows Taskbar</div><div class="row-sub">Safely restarts Windows Explorer to fix frozen taskbar or icons.</div></div>
+                <button class="btn btn-outline btn-sm repair-btn" data-repair="repair_taskbar" type="button">Repair</button>
+              </div>
+              <div class="row-item">
+                <div class="row-main"><div class="row-title">Restore Default Applications</div><div class="row-sub">Opens Windows Default Apps settings to reset browser &amp; file associations.</div></div>
+                <button class="btn btn-outline btn-sm tool-launch" data-tool="default_apps" type="button">Open</button>
+              </div>
+              <div class="row-item">
+                <div class="row-main"><div class="row-title">Check Image Integrity (DISM)</div><div class="row-sub">Runs DISM /Online /Cleanup-Image /CheckHealth (Admin required).</div></div>
+                <button class="btn btn-outline btn-sm repair-btn" data-repair="check_health" type="button">Check</button>
+              </div>
+              <div class="row-item">
+                <div class="row-main"><div class="row-title">System File Checker (SFC /scannow)</div><div class="row-sub">Launches elevated SFC integrity verification &amp; repair (Admin required).</div></div>
+                <button class="btn btn-outline btn-sm repair-btn" data-repair="sfc_scan" type="button">Run SFC</button>
+              </div>
+              <div class="row-item">
+                <div class="row-main"><div class="row-title">Flush DNS &amp; Network Troubleshooter</div><div class="row-sub">Clears DNS resolver cache or resets Winsock catalog safely.</div></div>
+                <div class="inline-actions">
+                  <button class="btn btn-outline btn-sm repair-btn" data-repair="flush_dns" type="button">Flush DNS</button>
+                  <button class="btn btn-outline btn-sm repair-btn" data-repair="reset_winsock" type="button">Reset Winsock</button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <h3>System Restore Points</h3>
+              <button id="btn-rp-refresh" class="btn btn-outline btn-xs" type="button">Refresh</button>
+            </div>
+            <div class="disk-bar-row" style="margin-bottom:10px;">
+              <input id="rp-desc" class="input-box flex-1" placeholder="Restore point name (e.g. Before Cleanup)" />
+              <button id="btn-rp-create" class="btn btn-accent btn-sm" type="button"><span class="spinner hidden"></span><span class="btn-label">Create Point</span></button>
+            </div>
+            <div id="rp-list" class="stack-list"><div class="muted small">Click Refresh to view existing Windows System Restore Points.</div></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 8. TOOLBOX -->
+      <section id="view-toolbox" class="view">
+        <div class="panel">
+          <div class="panel-head"><h3>Quick Windows Tools &amp; Utilities</h3></div>
+          <div class="tool-grid">
+            <button class="tool-tile tool-launch" data-tool="snipping_tool" type="button"><strong>Screenshot Tool</strong><span>Win Snipping Tool</span></button>
+            <button class="tool-tile tool-launch" data-tool="screen_recorder" type="button"><strong>Screen Recorder</strong><span>Snipping Video</span></button>
+            <button class="tool-tile tool-launch" data-tool="sound_recorder" type="button"><strong>Audio Recorder</strong><span>Sound Recorder</span></button>
+            <button class="tool-tile tool-launch" data-tool="calculator" type="button"><strong>Calculator</strong><span>Windows Calc</span></button>
+            <button class="tool-tile tool-launch" data-tool="notepad" type="button"><strong>Notepad</strong><span>Quick Editor</span></button>
+            <button class="tool-tile tool-launch" data-tool="weather" type="button"><strong>Weather</strong><span>Windows Weather</span></button>
+            <button class="tool-tile" id="btn-tool-mini" type="button"><strong>Floating Mini Bar</strong><span>Always-on-Top Widget</span></button>
+            <button class="tool-tile tool-launch" data-tool="taskmgr" type="button"><strong>Task Manager</strong><span>System Monitor</span></button>
+            <button class="tool-tile tool-launch" data-tool="resmon" type="button"><strong>Resource Monitor</strong><span>CPU/Disk/Net</span></button>
+            <button class="tool-tile tool-launch" data-tool="cleanmgr" type="button"><strong>Disk Cleanup</strong><span>Windows CleanMgr</span></button>
+            <button class="tool-tile tool-launch" data-tool="services" type="button"><strong>Services</strong><span>services.msc</span></button>
+            <button class="tool-tile tool-launch" data-tool="devmgmt" type="button"><strong>Device Manager</strong><span>Hardware &amp; Drivers</span></button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <article class="panel">
+            <div class="panel-head">
+              <h3>Offline OCR Text Extractor</h3>
+              <button id="btn-ocr-clip" class="btn btn-accent btn-xs" type="button"><span class="spinner hidden"></span><span class="btn-label">Extract Clipboard</span></button>
+            </div>
+            <p class="muted small" style="margin-bottom:8px;">Take a screenshot (Win+Shift+S) then click Extract — uses Windows built-in WinRT OCR 100% offline.</p>
+            <textarea id="ocr-output" class="textarea-box mono" rows="5" placeholder="Extracted text appears here..."></textarea>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <h3>Quick Notes &amp; Text Helper</h3>
+              <button id="btn-save-note" class="btn btn-outline btn-xs" type="button">Save .TXT</button>
+            </div>
+            <textarea id="scratchpad-text" class="textarea-box" rows="6" placeholder="Write quick notes, paste text to clean up, or export to .txt..."></textarea>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head"><h3>Offline Currency Converter</h3></div>
+            <div class="stack-list">
+              <div class="inline-actions">
+                <input id="fx-amount" class="input-box" style="min-width:100px;width:110px;" type="number" value="100" />
+                <select id="fx-from" class="input-box" style="min-width:85px;"><option>USD</option><option>EUR</option><option>GBP</option><option>MAD</option><option>DZD</option><option>JPY</option><option>CAD</option></select>
+                <span>&rarr;</span>
+                <select id="fx-to" class="input-box" style="min-width:85px;"><option>EUR</option><option>USD</option><option>GBP</option><option>MAD</option><option>DZD</option><option>JPY</option><option>CAD</option></select>
+              </div>
+              <div id="fx-result" class="metric-value mono" style="font-size:20px;margin:4px 0;">--</div>
+              <div class="muted small">100% offline reference rates (USD base). Edit rate below if needed:</div>
+              <input id="fx-custom-rate" class="input-box mono" type="number" step="0.0001" placeholder="Optional custom rate override" />
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 9. LOGS & SCHEDULED MAINTENANCE -->
+      <section id="view-logs" class="view">
         <div class="panel">
           <div class="panel-head">
             <div>
-              <h3>Safe Junk Cleaner (Dry-Run Preview)</h3>
-              <p id="junk-subtitle" class="muted small">Scans 5 safe locations without following symlinks. Nothing is deleted until you click "Clean Selected Junk".</p>
+              <h3>Automatic Maintenance Schedule (Windows Task Scheduler)</h3>
+              <p id="sched-detail" class="muted small">Checking Windows Task Scheduler...</p>
             </div>
             <div class="inline-actions">
-              <button id="btn-junk-rescan" class="btn btn-outline btn-sm" type="button">
-                <span class="spinner hidden"></span>
-                <span class="btn-label">Scan Junk</span>
-              </button>
-              <button id="btn-junk-clean" class="btn btn-emerald btn-sm" type="button" disabled>
-                <span class="spinner hidden"></span>
-                <span class="btn-label">Clean Selected Junk</span>
-              </button>
+              <select id="sched-freq" class="input-box" style="min-width:120px;">
+                <option value="WEEKLY">Weekly (03:00)</option>
+                <option value="DAILY">Daily (03:00)</option>
+                <option value="MONTHLY">Monthly (03:00)</option>
+              </select>
+              <button id="btn-sched-enable" class="btn btn-accent btn-sm" type="button">Enable Schedule</button>
+              <button id="btn-sched-disable" class="btn btn-outline btn-sm" type="button">Disable</button>
             </div>
-          </div>
-
-          <div id="junk-categories" class="cat-grid">
-            <div class="muted small">Click "Scan Junk" to preview reclaimable space across User Temp, Windows Temp, Recycle Bin, Chrome Cache, and Edge Cache.</div>
           </div>
         </div>
 
         <div class="panel">
           <div class="panel-head">
-            <h3>Largest Junk Files Preview</h3>
-            <span id="junk-total-badge" class="badge">0 files · 0 B</span>
-          </div>
-          <div id="junk-file-list" class="table-wrap">
-            <div class="muted small">No scan run yet.</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- VIEW 3: STARTUP APPS -->
-      <section id="view-startup" class="view">
-        <div class="panel">
-          <div class="panel-head">
-            <div>
-              <h3>Reversible Startup Manager</h3>
-              <p class="muted small">Toggle HKCU/HKLM Run and Startup Folder entries ON or OFF cleanly (reversible markers, never permanently deleted).</p>
-            </div>
+            <h3>Operation Logs</h3>
             <div class="inline-actions">
-              <input id="startup-search" class="input-box" type="search" placeholder="Filter startup apps..." />
-              <button id="btn-startup-refresh" class="btn btn-outline btn-sm" type="button">
-                <span class="spinner hidden"></span>
-                <span class="btn-label">Refresh</span>
-              </button>
+              <button id="btn-export-logs" class="btn btn-outline btn-sm" type="button">Export Logs .TXT</button>
+              <button id="btn-clear-logs" class="btn btn-outline btn-sm" type="button">Clear</button>
             </div>
           </div>
-          <div id="startup-list" class="stack-list">
-            <div class="muted small">Loading startup entries...</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- VIEW 4: PROCESSES & RAM BOOST -->
-      <section id="view-processes" class="view">
-        <div class="panel">
-          <div class="panel-head">
-            <div>
-              <h3>Processes &amp; Native Win32 RAM Boost</h3>
-              <p class="muted small">Sorted by memory usage. Click "Boost RAM" to trim working sets of non-system apps, or end runaway tasks safely.</p>
-            </div>
-            <div class="inline-actions">
-              <input id="proc-search" class="input-box" type="search" placeholder="Search process name or PID..." />
-              <button id="btn-proc-boost" class="btn btn-emerald btn-sm" type="button">
-                <span class="spinner hidden"></span>
-                <span class="btn-label">Boost RAM (Trim)</span>
-              </button>
-              <button id="btn-proc-refresh" class="btn btn-outline btn-sm" type="button">
-                <span class="spinner hidden"></span>
-                <span class="btn-label">Refresh</span>
-              </button>
-            </div>
-          </div>
-          <div id="proc-table-wrap" class="table-wrap">
-            <div class="muted small">Loading processes...</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- VIEW 5: DISK ANALYZER -->
-      <section id="view-disk" class="view">
-        <div class="panel">
-          <div class="panel-head">
-            <div>
-              <h3>Disk Usage Analyzer</h3>
-              <p class="muted small">Inspect recursive folder sizes (skips symlinks/reparse points). Click any folder row to drill down.</p>
-            </div>
-            <div id="disk-quick-pills" class="filter-pills"></div>
-          </div>
-          <div class="disk-bar-row">
-            <button id="btn-disk-up" class="btn btn-outline btn-sm" type="button" disabled>&uarr; Up</button>
-            <input id="disk-path-input" class="input-box flex-1 mono" type="text" placeholder="Enter folder path (e.g. C:\Users)" />
-            <button id="btn-disk-scan" class="btn btn-emerald btn-sm" type="button">
-              <span class="spinner hidden"></span>
-              <span class="btn-label">Analyze</span>
-            </button>
-          </div>
-          <div id="disk-summary" class="muted small mono" style="margin-top: 10px;">Select a quick path or enter a folder to analyze.</div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-head">
-            <h3>Largest Folders &amp; Files</h3>
-            <span id="disk-total-badge" class="badge">--</span>
-          </div>
-          <div id="disk-results" class="stack-list">
-            <div class="muted small">No folder analyzed yet.</div>
+          <div id="activity-log" class="log-box" style="max-height:420px;">
+            <div class="log-line muted">VoltCare v3.0 initialized. All operations are logged here with timestamps.</div>
           </div>
         </div>
       </section>

@@ -35,7 +35,9 @@ use storage::{
     DiskAnalysisReport, DownloadsReport, DuplicateGroup, LargeFileEntry, QuickPath,
 };
 use sysinfo::{Networks, System};
-use tauri::{LogicalSize, Manager, Size, State};
+use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::{LogicalSize, Manager, Size, State, WindowEvent};
 
 struct AppState {
     sys: Mutex<System>,
@@ -262,13 +264,18 @@ fn set_mini_mode(mini: bool, app: tauri::AppHandle) -> Result<(), String> {
     } else {
         win.set_always_on_top(false).map_err(|e| e.to_string())?;
         win.set_size(Size::Logical(LogicalSize {
-            width: 1260.0,
-            height: 840.0,
+            width: 440.0,
+            height: 720.0,
         }))
         .map_err(|e| e.to_string())?;
         let _ = win.center();
     }
     Ok(())
+}
+
+#[tauri::command]
+fn exit_app(app: tauri::AppHandle) {
+    app.exit(0);
 }
 
 #[tauri::command]
@@ -307,6 +314,68 @@ fn main() {
             last_tick: Mutex::new(Instant::now()),
             is_admin: admin,
         })
+        .setup(|app| {
+            let open_item = MenuItem::with_id(app, "open", "Open VoltCare", true, None::<&str>)?;
+            let boost_item =
+                MenuItem::with_id(app, "boost", "Quick Boost RAM", true, None::<&str>)?;
+            let sep = PredefinedMenuItem::separator(app)?;
+            let quit_item = MenuItem::with_id(app, "quit", "Exit VoltCare", true, None::<&str>)?;
+            let menu = Menu::with_items(app, &[&open_item, &boost_item, &sep, &quit_item])?;
+
+            let mut tray_builder = TrayIconBuilder::with_id("voltcare-tray")
+                .menu(&menu)
+                .tooltip("VoltCare — Offline PC Manager (Right-click to Exit)")
+                .show_menu_on_left_click(false)
+                .on_menu_event(|app, event| match event.id.as_ref() {
+                    "open" => {
+                        if let Some(win) = app.get_webview_window("main") {
+                            let _ = win.show();
+                            let _ = win.unminimize();
+                            let _ = win.set_focus();
+                        }
+                    }
+                    "boost" => {
+                        let state: State<'_, AppState> = app.state();
+                        let mut sys = state.sys.lock().unwrap_or_else(|e| e.into_inner());
+                        let _ = apply_ram_boost(&mut sys);
+                    }
+                    "quit" => {
+                        app.exit(0);
+                    }
+                    _ => {}
+                })
+                .on_tray_icon_event(|tray, event| {
+                    if let TrayIconEvent::Click {
+                        button: MouseButton::Left,
+                        button_state: MouseButtonState::Up,
+                        ..
+                    } = event
+                    {
+                        let app = tray.app_handle();
+                        if let Some(win) = app.get_webview_window("main") {
+                            if win.is_visible().unwrap_or(false) {
+                                let _ = win.hide();
+                            } else {
+                                let _ = win.show();
+                                let _ = win.unminimize();
+                                let _ = win.set_focus();
+                            }
+                        }
+                    }
+                });
+
+            if let Some(icon) = app.default_window_icon() {
+                tray_builder = tray_builder.icon(icon.clone());
+            }
+            let _ = tray_builder.build(app)?;
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                api.prevent_close();
+                let _ = window.hide();
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             get_dashboard,
             run_junk_scan,
@@ -344,6 +413,7 @@ fn main() {
             ocr_from_clipboard,
             save_text_report,
             set_mini_mode,
+            exit_app,
             open_external_url,
             relaunch_as_admin,
         ])

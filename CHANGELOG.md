@@ -2,6 +2,11 @@
 
 All notable changes to **VoltCare** are documented here.
 
+## [v3.1.0] — Compact Microsoft PC Manager Window & System Tray
+
+- **Compact PC Manager Window (`440 × 720`):** Launches as a sleek compact vertical utility window (just like Microsoft PC Manager) with a responsive top navigation strip, 2-column metric tiles, and thin custom scrollbars. Resizing wider automatically expands to the full desktop sidebar layout.
+- **Native System Tray Icon & Close-to-Tray:** Closing the window (`X`) minimizes VoltCare cleanly into the Windows System Tray background instead of quitting. Left-click the tray icon to show/hide VoltCare, or right-click for **Open VoltCare**, **Quick Boost RAM**, and **Exit VoltCare**.
+
 ## [v3.0.0] — Complete Microsoft PC Manager Alternative (Fluent Design)
 
 - **Windows 11 Fluent Design (Dark & Light Themes)** + always-on-top **Mini Floating Toolbar** mode.

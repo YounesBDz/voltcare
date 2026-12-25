@@ -1,0 +1,4 @@
+bin.name = "voltcare"
+args = ["clean", "--force"]
+status.code = 2
+fs.sandbox = true

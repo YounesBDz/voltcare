@@ -1,0 +1,11 @@
+name: Feature Request
+description: Suggest a new command, flag, or improvement for VoltCare
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature Description
+      placeholder: Describe the command or behavior you want and how it stays 100% offline and safe.
+    validations:
+      required: true

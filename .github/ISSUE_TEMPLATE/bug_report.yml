@@ -1,0 +1,24 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in VoltCare
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: VoltCare Version
+      placeholder: "v1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Exact Command Run
+      placeholder: "voltcare clean --json"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened vs. what you expected
+    validations:
+      required: true

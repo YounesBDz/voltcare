@@ -1,0 +1,23 @@
+{
+  "memory": {
+    "total_bytes": 1024,
+    "used_bytes": 512
+  },
+  "disks": [],
+  "processes": [
+    {
+      "pid": 7,
+      "name": "straße-🚀.exe",
+      "memory_bytes": 100
+    }
+  ],
+  "startup": [
+    {
+      "id": "cafe",
+      "name": "Café İstanbul",
+      "command": "C:\\Apps\\Bücher\\start.exe",
+      "scope": "user-startup",
+      "enabled": true
+    }
+  ]
+}

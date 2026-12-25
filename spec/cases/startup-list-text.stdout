@@ -1,0 +1,4 @@
+Startup entries (3):
+  discord: disabled | Discord | C:\Users\User\AppData\Local\Discord\Update.exe --processStart Discord.exe | hkcu-run
+  onedrive: enabled | Microsoft OneDrive | C:\Program Files\Microsoft OneDrive\OneDrive.exe /background | hklm-run
+  spotify: enabled | Spotify | C:\Program Files\Spotify\Spotify.exe | hkcu-run

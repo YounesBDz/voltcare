@@ -1,0 +1,4 @@
+bin.name = "voltcare"
+args = ["processes", "kill", "abc"]
+status.code = 2
+fs.sandbox = true

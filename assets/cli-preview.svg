@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 440" width="1100" height="440">
+  <defs>
+    <linearGradient id="termBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B0F1A"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1100" height="440" rx="14" fill="url(#termBg)" stroke="#1F2937" stroke-width="2"/>
+  <!-- Titlebar -->
+  <rect width="1100" height="40" rx="14" fill="#161E2E"/>
+  <rect y="26" width="1100" height="14" fill="#161E2E"/>
+  <circle cx="24" cy="20" r="6" fill="#EF4444"/>
+  <circle cx="44" cy="20" r="6" fill="#F59E0B"/>
+  <circle cx="64" cy="20" r="6" fill="#10B981"/>
+  <text x="550" y="25" text-anchor="middle" font-family="Cascadia Code, Consolas, monospace" font-size="13" fill="#94A3B8">PowerShell — voltcare.exe (v1.0.0 · 100% Offline)</text>
+
+  <!-- Left column: voltcare scan -->
+  <g transform="translate(28, 68)" font-family="Cascadia Code, Consolas, monospace" font-size="13.5">
+    <text x="0" y="0" fill="#34D399">PS C:\&gt; <tspan fill="#F8FAFC">voltcare scan</tspan></text>
+    <text x="0" y="28" fill="#38BDF8" font-weight="700">PC Health Report</text>
+    <text x="0" y="52" fill="#E2E8F0">Memory: <tspan fill="#FACC15">7.8 GiB</tspan> used of 16.0 GiB (49%)</text>
+    <text x="0" y="74" fill="#E2E8F0">Disks:</text>
+    <text x="0" y="96" fill="#CBD5E1">  C:\: <tspan fill="#34D399">142.4 GiB free</tspan> of 452.0 GiB (32% free)</text>
+    <text x="0" y="118" fill="#E2E8F0">Junk files: <tspan fill="#F59E0B">148 file(s), 612.4 MiB</tspan></text>
+    <text x="0" y="140" fill="#E2E8F0">Startup entries: 11 (8 enabled, 3 disabled)</text>
+    <text x="0" y="162" fill="#E2E8F0">Top processes (top 3 of 142):</text>
+    <text x="0" y="184" fill="#94A3B8">  chrome.exe (4820)       1.4 GiB</text>
+    <text x="0" y="206" fill="#94A3B8">  Code.exe (9104)       640.2 MiB</text>
+    <text x="0" y="228" fill="#94A3B8">  steamwebhelper (3312) 412.0 MiB</text>
+
+    <text x="0" y="268" fill="#34D399">PS C:\&gt; <tspan fill="#F8FAFC">voltcare clean</tspan></text>
+    <text x="0" y="294" fill="#FDE047">Dry run: 148 junk file(s), 612.4 MiB. Pass --apply to delete.</text>
+    <text x="0" y="318" fill="#94A3B8">  user-temp: AppData/Local/Temp/trace.dmp (124.0 MiB)</text>
+    <text x="0" y="340" fill="#94A3B8">  chrome-cache: Default/Cache/data_3 (318.2 MiB)</text>
+  </g>
+
+  <!-- Vertical divider -->
+  <line x1="560" y1="58" x2="560" y2="416" stroke="#1F2937" stroke-width="1.5"/>
+
+  <!-- Right column: boost & json -->
+  <g transform="translate(588, 68)" font-family="Cascadia Code, Consolas, monospace" font-size="13.5">
+    <text x="0" y="0" fill="#34D399">PS C:\&gt; <tspan fill="#F8FAFC">voltcare boost --apply</tspan></text>
+    <text x="0" y="28" fill="#34D399">Trimmed 64 processes (working sets up to 4.2 GiB).</text>
+    <text x="0" y="52" fill="#94A3B8">  chrome.exe (4820)       1.4 GiB</text>
+    <text x="0" y="74" fill="#94A3B8">  Code.exe (9104)       640.2 MiB</text>
+    <text x="0" y="96" fill="#94A3B8">  Discord.exe (7120)    288.5 MiB</text>
+
+    <text x="0" y="136" fill="#34D399">PS C:\&gt; <tspan fill="#F8FAFC">voltcare startup disable hkcu-run:Spotify</tspan></text>
+    <text x="0" y="162" fill="#38BDF8">Disabled startup entry 'hkcu-run:Spotify'.</text>
+
+    <text x="0" y="202" fill="#34D399">PS C:\&gt; <tspan fill="#F8FAFC">voltcare --json disk C:\Users</tspan></text>
+    <text x="0" y="228" fill="#A78BFA">{</text>
+    <text x="0" y="250" fill="#E2E8F0">  "path": <tspan fill="#34D399">"C:/Users"</tspan>,</text>
+    <text x="0" y="272" fill="#E2E8F0">  "total_files": <tspan fill="#FACC15">18420</tspan>, "total_bytes": <tspan fill="#FACC15">48291041280</tspan>,</text>
+    <text x="0" y="294" fill="#E2E8F0">  "entries": [</text>
+    <text x="0" y="316" fill="#E2E8F0">    { "name": <tspan fill="#34D399">"YOUNESS"</tspan>, "bytes": <tspan fill="#FACC15">47802114048</tspan>, "is_dir": <tspan fill="#38BDF8">true</tspan> }</text>
+    <text x="0" y="338" fill="#A78BFA">  ] }</text>
+  </g>
+</svg>

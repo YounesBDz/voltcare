@@ -1,0 +1,32 @@
+[package]
+name = "voltcare"
+version = "1.0.0"
+edition = "2024"
+description = "VoltCare — Fast, 100% offline Windows 10/11 PC health, junk cleaner, startup, memory boost & disk analyzer CLI in Rust"
+authors = ["YounesBDz <https://github.com/YounesBDz>"]
+repository = "https://github.com/YounesBDz/voltcare"
+license = "MIT"
+readme = "README.md"
+keywords = ["windows", "cli", "pc-manager", "cleaner", "system-utility"]
+categories = ["command-line-utilities"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(windows)'.dependencies]
+sysinfo = "0.40"
+winreg = "0.56"
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Threading",
+] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
+
+[workspace]

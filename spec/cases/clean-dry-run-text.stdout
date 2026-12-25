@@ -1,0 +1,6 @@
+Dry run: 5 junk files, 7.6 KiB. Pass --apply to delete.
+  user-temp: fixture/Users/User/AppData/Local/Temp/a.tmp (2.0 KiB)
+  user-temp: fixture/Users/User/AppData/Local/Temp/sub/b.tmp (1.0 KiB)
+  system-temp: fixture/Windows/Temp/old.log (512 B)
+  recycle-bin: fixture/$Recycle.Bin/$RABC123.txt (100 B)
+  chrome-cache: fixture/Users/User/AppData/Local/Google/Chrome/User Data/Default/Cache/cache.bin (4.0 KiB)

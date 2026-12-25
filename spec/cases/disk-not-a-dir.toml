@@ -1,0 +1,4 @@
+bin.name = "voltcare"
+args = ["--root", "fixture", "disk", "fixture/system.json"]
+status.code = 1
+fs.sandbox = true

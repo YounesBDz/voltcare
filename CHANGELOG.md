@@ -2,11 +2,16 @@
 
 All notable changes to **VoltCare** are documented here.
 
-## [v1.0.0] — Initial Release
+## [v2.0.0] — Full Desktop GUI App (Rust + Tauri v2)
 
-- **PC Health Scan (`voltcare scan`):** Reports memory usage, disk free space, junk totals across 5 Windows categories, startup entry counts, and top 3 memory-consuming processes.
-- **Safe Dry-Run Junk Cleaner (`voltcare clean [--apply]`):** Scans `user-temp`, `system-temp`, `recycle-bin`, `chrome-cache`, and `edge-cache`; previews files by default and deletes only with `--apply` while skipping symlinks/reparse points.
-- **Reversible Startup Manager (`voltcare startup [list|disable|enable]`):** Reads and toggles `hkcu-run`, `hklm-run`, `user-startup`, and `common-startup` entries using reversible `voltcare-disabled` markers.
-- **Native Win32 Memory Boost (`voltcare boost [--apply]`):** Trims non-system process working sets via `OpenProcess` + `EmptyWorkingSet` (dry-run by default).
-- **Process & Disk Utilities (`voltcare processes [--top N | kill <pid>]`, `voltcare disk [path]`):** Sorted process listing, safe PID termination, and recursive immediate-child disk sizing.
-- **Machine-Readable `--json` & Deterministic `--root <DIR>` Sandbox Mode:** Stable JSON output on every command, 56 Rust unit tests, and GitHub Actions Verified Build provenance.
+- Rebuilt **VoltCare** from scratch as a native **Windows 10/11 Desktop App** (Rust + Tauri v2 + embedded WebView2 UI) — double-click `voltcare.exe` directly with zero terminal flash.
+- **Health Dashboard:** Live Health Score ring, real-time RAM/CPU/Drive cards, top memory processes, and 1-click **Boost RAM Now** & **Scan Junk Files** buttons.
+- **Safe Junk Cleaner:** Per-category checkboxes (`User Temp`, `Windows Temp`, `Recycle Bin`, `Chrome Cache`, `Edge Cache`), largest-file preview, symlink protection, and explicit **Clean Selected Junk** action.
+- **Reversible Startup Apps Manager:** Searchable list of `HKCU Run`, `HKLM Run`, User Startup, and Common Startup entries with live ON/OFF toggle switches.
+- **Processes & Native Win32 RAM Boost:** Live process table with safe **End Task** and 1-click `EmptyWorkingSet` RAM trimming (protected OS processes automatically excluded).
+- **Interactive Disk Usage Analyzer:** Quick drive/folder pills, percentage bars, and click-to-drill-down folder navigation.
+- Custom emerald/cyan Shield-Bolt app icon, embedded PE metadata (`YounesBDz`, MIT), Administrator status pill + **Relaunch as Admin**, and clickable `YounesBDz/voltcare` sidebar link.
+
+## [v1.0.0] — Initial CLI Prototype
+
+- Initial Rust CLI implementation for Windows PC health scanning, junk cleanup, startup toggling, RAM boost, process listing, and disk sizing.

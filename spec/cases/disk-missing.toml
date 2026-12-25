@@ -1,4 +1,0 @@
-bin.name = "voltcare"
-args = ["--root", "fixture", "disk", "fixture/nope"]
-status.code = 1
-fs.sandbox = true

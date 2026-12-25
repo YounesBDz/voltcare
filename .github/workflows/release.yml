@@ -38,7 +38,7 @@ jobs:
           cargo test --workspace
 
       - name: Build Release Binary
-        run: cargo build --release --locked
+        run: cargo build --release -p voltcare --locked
 
       - name: Package Portable ZIP & SHA-256 Checksums
         shell: pwsh
@@ -70,7 +70,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.TAG }}
-          name: "VoltCare ${{ env.TAG }} (Verified Windows x64 CLI)"
+          name: "VoltCare ${{ env.TAG }} (Verified Windows Desktop App)"
           generate_release_notes: true
           files: |
             dist/voltcare.exe

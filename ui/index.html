@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<!--
+  VoltCare — 100% Offline Windows PC Manager Desktop App
+  Author: YounesBDz (https://github.com/YounesBDz)
+  Repository: https://github.com/YounesBDz/voltcare
+  License: MIT
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoltCare — Offline Windows PC Manager</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+            <path d="M12 2L4 5.5v5.6c0 5.1 3.4 9.7 8 10.9 4.6-1.2 8-5.8 8-10.9V5.5L12 2zm.8 4.2L9.2 12h3.1l-.9 5.8 4.4-6.3h-3.1l.1-5.3z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">VoltCare</div>
+          <div class="brand-sub">Offline PC Manager</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-btn active" data-view="dashboard" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>Health Dashboard</span>
+        </button>
+        <button class="nav-btn" data-view="junk" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+          <span>Junk Cleaner</span>
+        </button>
+        <button class="nav-btn" data-view="startup" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+          <span>Startup Apps</span>
+        </button>
+        <button class="nav-btn" data-view="processes" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span>Processes &amp; RAM</span>
+        </button>
+        <button class="nav-btn" data-view="disk" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          <span>Disk Analyzer</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="admin-pill" class="status-pill warn">
+          <span class="dot"></span>
+          <span id="admin-pill-text">Checking...</span>
+        </div>
+        <button id="btn-relaunch-admin" class="btn btn-outline btn-sm hidden" type="button">
+          <span class="btn-label">Relaunch as Admin</span>
+        </button>
+        <button id="btn-open-github" class="github-link-btn" type="button" title="Open https://github.com/YounesBDz/voltcare">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+          </svg>
+          <span class="gh-meta">
+            <strong>YounesBDz/voltcare</strong>
+            <small>v2.0.0 · MIT License</small>
+          </span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-title-wrap">
+          <h1 id="page-title" class="page-title">PC Health Dashboard</h1>
+          <p id="page-subtitle" class="page-subtitle">Detecting Windows system...</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="live-dot" title="Live telemetry active"></span>
+          <span id="live-clock" class="mono muted">--:--:--</span>
+          <button id="btn-refresh-now" class="btn btn-outline btn-sm" type="button">
+            <span class="spinner hidden"></span>
+            <span class="btn-label">Refresh</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: HEALTH DASHBOARD -->
+      <section id="view-dashboard" class="view active">
+        <div class="hero-card">
+          <div class="score-block">
+            <div class="score-ring" id="health-ring">
+              <span id="health-score" class="score-num">--</span>
+              <span class="score-label">HEALTH</span>
+            </div>
+            <div>
+              <h2 class="hero-heading">Windows PC Care &amp; Boost</h2>
+              <p id="health-summary" class="muted">100% offline · zero telemetry · dry-run safe by default</p>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <button id="btn-dash-boost" class="btn btn-emerald" type="button">
+              <span class="spinner hidden"></span>
+              <span class="btn-label">Boost RAM Now</span>
+            </button>
+            <button id="btn-dash-scan-junk" class="btn btn-outline" type="button">
+              <span class="spinner hidden"></span>
+              <span class="btn-label">Scan Junk Files</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <article class="metric-card">
+            <div class="metric-head">
+              <span class="metric-label">Memory (RAM)</span>
+              <span id="dash-ram-pct" class="badge">--%</span>
+            </div>
+            <div id="dash-ram-used" class="metric-value mono">--</div>
+            <div class="bar-track"><div id="dash-ram-bar" class="bar-fill"></div></div>
+            <div id="dash-ram-foot" class="metric-foot">Calculating...</div>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-head">
+              <span class="metric-label">CPU Load</span>
+              <span id="dash-cpu-cores" class="badge">--T</span>
+            </div>
+            <div id="dash-cpu-pct" class="metric-value mono">--%</div>
+            <div class="bar-track"><div id="dash-cpu-bar" class="bar-fill cyan"></div></div>
+            <div id="dash-cpu-name" class="metric-foot truncate">Detecting CPU...</div>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-head">
+              <span class="metric-label">Junk Found</span>
+              <span id="dash-junk-count" class="badge warn">Not scanned</span>
+            </div>
+            <div id="dash-junk-size" class="metric-value mono">--</div>
+            <div class="metric-foot">Temp, Recycle Bin, Chrome &amp; Edge cache</div>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-head">
+              <span class="metric-label">Running Processes</span>
+              <span class="badge">Live</span>
+            </div>
+            <div id="dash-proc-count" class="metric-value mono">--</div>
+            <div class="metric-foot">Protected OS processes excluded from Boost</div>
+          </article>
+        </div>
+
+        <div class="grid-2">
+          <article class="panel">
+            <div class="panel-head">
+              <h3>Storage Drives</h3>
+              <button class="link-btn" data-jump="disk" type="button">Open Disk Analyzer &rarr;</button>
+            </div>
+            <div id="dash-drives" class="stack-list">
+              <div class="muted small">Scanning drives...</div>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <h3>Top Memory Processes</h3>
+              <button class="link-btn" data-jump="processes" type="button">Manage All &rarr;</button>
+            </div>
+            <div id="dash-top-procs" class="stack-list">
+              <div class="muted small">Loading processes...</div>
+            </div>
+          </article>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Activity Log</h3>
+          </div>
+          <div id="activity-log" class="log-box">
+            <div class="log-line muted">VoltCare ready. Click "Boost RAM Now" or open "Junk Cleaner" to inspect files before deleting.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: JUNK CLEANER -->
+      <section id="view-junk" class="view">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Safe Junk Cleaner (Dry-Run Preview)</h3>
+              <p id="junk-subtitle" class="muted small">Scans 5 safe locations without following symlinks. Nothing is deleted until you click "Clean Selected Junk".</p>
+            </div>
+            <div class="inline-actions">
+              <button id="btn-junk-rescan" class="btn btn-outline btn-sm" type="button">
+                <span class="spinner hidden"></span>
+                <span class="btn-label">Scan Junk</span>
+              </button>
+              <button id="btn-junk-clean" class="btn btn-emerald btn-sm" type="button" disabled>
+                <span class="spinner hidden"></span>
+                <span class="btn-label">Clean Selected Junk</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="junk-categories" class="cat-grid">
+            <div class="muted small">Click "Scan Junk" to preview reclaimable space across User Temp, Windows Temp, Recycle Bin, Chrome Cache, and Edge Cache.</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Largest Junk Files Preview</h3>
+            <span id="junk-total-badge" class="badge">0 files · 0 B</span>
+          </div>
+          <div id="junk-file-list" class="table-wrap">
+            <div class="muted small">No scan run yet.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: STARTUP APPS -->
+      <section id="view-startup" class="view">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Reversible Startup Manager</h3>
+              <p class="muted small">Toggle HKCU/HKLM Run and Startup Folder entries ON or OFF cleanly (reversible markers, never permanently deleted).</p>
+            </div>
+            <div class="inline-actions">
+              <input id="startup-search" class="input-box" type="search" placeholder="Filter startup apps..." />
+              <button id="btn-startup-refresh" class="btn btn-outline btn-sm" type="button">
+                <span class="spinner hidden"></span>
+                <span class="btn-label">Refresh</span>
+              </button>
+            </div>
+          </div>
+          <div id="startup-list" class="stack-list">
+            <div class="muted small">Loading startup entries...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: PROCESSES & RAM BOOST -->
+      <section id="view-processes" class="view">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Processes &amp; Native Win32 RAM Boost</h3>
+              <p class="muted small">Sorted by memory usage. Click "Boost RAM" to trim working sets of non-system apps, or end runaway tasks safely.</p>
+            </div>
+            <div class="inline-actions">
+              <input id="proc-search" class="input-box" type="search" placeholder="Search process name or PID..." />
+              <button id="btn-proc-boost" class="btn btn-emerald btn-sm" type="button">
+                <span class="spinner hidden"></span>
+                <span class="btn-label">Boost RAM (Trim)</span>
+              </button>
+              <button id="btn-proc-refresh" class="btn btn-outline btn-sm" type="button">
+                <span class="spinner hidden"></span>
+                <span class="btn-label">Refresh</span>
+              </button>
+            </div>
+          </div>
+          <div id="proc-table-wrap" class="table-wrap">
+            <div class="muted small">Loading processes...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: DISK ANALYZER -->
+      <section id="view-disk" class="view">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Disk Usage Analyzer</h3>
+              <p class="muted small">Inspect recursive folder sizes (skips symlinks/reparse points). Click any folder row to drill down.</p>
+            </div>
+            <div id="disk-quick-pills" class="filter-pills"></div>
+          </div>
+          <div class="disk-bar-row">
+            <button id="btn-disk-up" class="btn btn-outline btn-sm" type="button" disabled>&uarr; Up</button>
+            <input id="disk-path-input" class="input-box flex-1 mono" type="text" placeholder="Enter folder path (e.g. C:\Users)" />
+            <button id="btn-disk-scan" class="btn btn-emerald btn-sm" type="button">
+              <span class="spinner hidden"></span>
+              <span class="btn-label">Analyze</span>
+            </button>
+          </div>
+          <div id="disk-summary" class="muted small mono" style="margin-top: 10px;">Select a quick path or enter a folder to analyze.</div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Largest Folders &amp; Files</h3>
+            <span id="disk-total-badge" class="badge">--</span>
+          </div>
+          <div id="disk-results" class="stack-list">
+            <div class="muted small">No folder analyzed yet.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

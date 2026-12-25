@@ -1,4 +1,0 @@
-Dry run: 3 processes can have working sets trimmed (up to 900.0 MiB). Pass --apply to trim.
-  chrome.exe (1200) 500.0 MiB
-  explorer.exe (800) 200.0 MiB
-  code.exe (1500) 200.0 MiB

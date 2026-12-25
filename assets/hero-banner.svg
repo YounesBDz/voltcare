@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320">
   <defs>
     <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#090B1A"/>
-      <stop offset="52%" stop-color="#131632"/>
-      <stop offset="100%" stop-color="#0A1A26"/>
+      <stop offset="0%" stop-color="#090D16"/>
+      <stop offset="52%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#06282E"/>
     </linearGradient>
     <radialGradient id="glow1" cx="18%" cy="48%" r="36%">
-      <stop offset="0%" stop-color="#10B981" stop-opacity="0.28"/>
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.30"/>
       <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="glow2" cx="85%" cy="22%" r="35%">
@@ -30,36 +30,29 @@
   <rect width="1200" height="320" rx="20" fill="url(#glow2)"/>
   <rect x="1.5" y="1.5" width="1197" height="317" rx="19" fill="none" stroke="#1E293B" stroke-width="2"/>
 
-  <!-- Subtle grid dots -->
-  <g fill="#38BDF8" opacity="0.12">
-    <circle cx="940" cy="56" r="2"/><circle cx="972" cy="56" r="2"/><circle cx="1004" cy="56" r="2"/><circle cx="1036" cy="56" r="2"/><circle cx="1068" cy="56" r="2"/><circle cx="1100" cy="56" r="2"/>
-    <circle cx="940" cy="88" r="2"/><circle cx="972" cy="88" r="2"/><circle cx="1004" cy="88" r="2"/><circle cx="1036" cy="88" r="2"/><circle cx="1068" cy="88" r="2"/><circle cx="1100" cy="88" r="2"/>
-    <circle cx="940" cy="120" r="2"/><circle cx="972" cy="120" r="2"/><circle cx="1004" cy="120" r="2"/><circle cx="1036" cy="120" r="2"/><circle cx="1068" cy="120" r="2"/><circle cx="1100" cy="120" r="2"/>
-  </g>
-
   <!-- Emblem -->
   <g transform="translate(84, 88)">
-    <rect width="140" height="140" rx="28" fill="#0F172A" stroke="url(#bolt)" stroke-width="3"/>
-    <path d="M70 24 L112 42 V74 C112 100 94 118 70 126 C46 118 28 100 28 74 V42 Z" fill="#10B981" fill-opacity="0.14" stroke="#34D399" stroke-width="2.5"/>
+    <rect width="140" height="140" rx="28" fill="#0B1120" stroke="url(#bolt)" stroke-width="3"/>
+    <path d="M70 24 L112 42 V74 C112 100 94 118 70 126 C46 118 28 100 28 74 V42 Z" fill="#10B981" fill-opacity="0.16" stroke="#34D399" stroke-width="2.5"/>
     <path d="M76 42 L50 76 H69 L63 106 L91 70 H72 Z" fill="url(#bolt)"/>
   </g>
 
   <!-- Title & Tagline -->
   <text x="260" y="142" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="64" font-weight="800" fill="url(#titleGrad)" letter-spacing="-1">VoltCare</text>
-  <text x="262" y="184" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="22" font-weight="500" fill="#94A3B8">Fast, 100% Offline Windows 10/11 PC Health, Cleaner, Startup &amp; RAM Boost CLI in Rust</text>
+  <text x="262" y="184" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="22" font-weight="500" fill="#94A3B8">100% Offline Windows 10/11 PC Health, Junk Cleaner, Startup, RAM Boost &amp; Disk Desktop App</text>
 
   <!-- Feature Pills -->
   <g transform="translate(262, 212)" font-family="Cascadia Code, Consolas, monospace" font-size="13.5" font-weight="700">
-    <rect x="0" y="0" width="164" height="34" rx="17" fill="#10B981" fill-opacity="0.14" stroke="#10B981" stroke-opacity="0.45"/>
-    <text x="82" y="22" text-anchor="middle" fill="#6EE7B7">DRY-RUN BY DEFAULT</text>
+    <rect x="0" y="0" width="174" height="34" rx="17" fill="#10B981" fill-opacity="0.14" stroke="#10B981" stroke-opacity="0.45"/>
+    <text x="87" y="22" text-anchor="middle" fill="#6EE7B7">RUST + TAURI v2 GUI</text>
 
-    <rect x="178" y="0" width="152" height="34" rx="17" fill="#38BDF8" fill-opacity="0.14" stroke="#38BDF8" stroke-opacity="0.45"/>
-    <text x="254" y="22" text-anchor="middle" fill="#7DD3FC">TEXT + --JSON API</text>
+    <rect x="188" y="0" width="164" height="34" rx="17" fill="#38BDF8" fill-opacity="0.14" stroke="#38BDF8" stroke-opacity="0.45"/>
+    <text x="270" y="22" text-anchor="middle" fill="#7DD3FC">1-CLICK RAM BOOST</text>
 
-    <rect x="344" y="0" width="160" height="34" rx="17" fill="#FACC15" fill-opacity="0.14" stroke="#FACC15" stroke-opacity="0.45"/>
-    <text x="424" y="22" text-anchor="middle" fill="#FDE047">SINGLE .EXE · 0 DEPS</text>
+    <rect x="366" y="0" width="166" height="34" rx="17" fill="#FACC15" fill-opacity="0.14" stroke="#FACC15" stroke-opacity="0.45"/>
+    <text x="449" y="22" text-anchor="middle" fill="#FDE047">SAFE JUNK PREVIEW</text>
 
-    <rect x="518" y="0" width="174" height="34" rx="17" fill="#A78BFA" fill-opacity="0.14" stroke="#A78BFA" stroke-opacity="0.45"/>
-    <text x="605" y="22" text-anchor="middle" fill="#DDD6FE">100% OFFLINE · MIT</text>
+    <rect x="546" y="0" width="170" height="34" rx="17" fill="#A78BFA" fill-opacity="0.14" stroke="#A78BFA" stroke-opacity="0.45"/>
+    <text x="631" y="22" text-anchor="middle" fill="#DDD6FE">100% OFFLINE · MIT</text>
   </g>
 </svg>

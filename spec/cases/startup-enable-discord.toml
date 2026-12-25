@@ -1,4 +1,0 @@
-bin.name = "voltcare"
-args = ["--root", "fixture", "startup", "enable", "discord"]
-status.code = 0
-fs.sandbox = true

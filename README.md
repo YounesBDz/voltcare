@@ -82,6 +82,27 @@
 
 ---
 
+## All 9 Workspace Modules
+
+<details open>
+<summary><strong>Click to inspect every built-in module in VoltCare v3.0.0</strong></summary>
+
+| Module | What It Does |
+|---|---|
+| **1. Dashboard** | Windows 11 Fluent overview (Dark & Light themes), live CPU, RAM, Disk, Network RX/TX & Temperature telemetry, 60-second Canvas chart, intelligent recommendations, 1-click **PC Boost**, and always-on-top **Mini Floating Bar**. |
+| **2. PC Optimization** | Dry-run junk & browser cache cleaner (Temp, Windows Temp, Recycle Bin, Crash Dumps, Chrome/Edge/Brave), native Win32 `EmptyWorkingSet` RAM boost, and offline **Custom Cleanup Rules**. |
+| **3. Health Check** | Audits junk files, startup load, pending Windows Update reboot, Windows Update service status, and system drive health — exports a full `.txt` health report. |
+| **4. Storage Management** | Interactive **Disk Space Analyzer** (click-to-drill-down), **Large File Finder**, exact **SHA-256 Duplicate File Finder**, **Downloads Folder Analyzer**, and **Windows Storage Sense** integration. |
+| **5. Application Management** | Installed Apps list + Uninstaller + **Deep Uninstall Leftover Scanner** (restricted to AppData/ProgramData with confirmation), reversible Startup Apps ON/OFF switches, and Process Manager with High-Resource highlights. |
+| **6. Security & Protection** | Real **Microsoft Defender** status (`Get-MpComputerStatus`), Quick/Full Scan, Signature Updates, Windows Firewall (Domain/Private/Public) status, Windows Update & Pop-up settings, and **Network Latency/Jitter Diagnostics**. |
+| **7. Windows Repair** | Safe **Taskbar Repair** (`explorer.exe` refresh), Restore Default Apps, **DISM `/CheckHealth`**, **SFC `/scannow`**, Flush DNS, Reset Winsock, and **System Restore Point** viewer & creator. |
+| **8. Toolbox** | Screenshot Tool, Screen & Audio Recorder, **Offline WinRT Clipboard OCR**, Scratchpad/Notepad, Offline Currency Converter, Calculator, Weather, Floating Mini Bar, and Windows Admin Utilities (`taskmgr`, `resmon`, `cleanmgr`, `services`, `devmgmt`). |
+| **9. Logs & Schedule** | **Windows Task Scheduler** automatic maintenance (`Daily` / `Weekly` / `Monthly`) and timestamped Operation Logs with `.txt` export. |
+
+</details>
+
+---
+
 ## Safety Guarantees
 
 > [!IMPORTANT]
@@ -95,7 +116,12 @@
 
 Every official release is compiled directly on GitHub Actions (`windows-latest`), passes `cargo fmt --check`, `cargo clippy --workspace -- -D warnings`, and `cargo test --workspace`, and is cryptographically attested via **`actions/attest-build-provenance`**.
 
-Download `voltcare.exe`, `VoltCare-v3.0.0-Windows-x64.zip`, and `SHA256SUMS.txt` from the [v3.0.0 Release page](https://github.com/YounesBDz/voltcare/releases/tag/v3.0.0), and verify locally:
+| Asset | SHA-256 (`v3.0.0`) |
+|---|---|
+| [`VoltCare-v3.0.0-Windows-x64.zip`](https://github.com/YounesBDz/voltcare/releases/download/v3.0.0/VoltCare-v3.0.0-Windows-x64.zip) | `f7825d5757cfc24b74458d815bca2a57fb6de328ae2da8aba32c952a54a32718` |
+| [`voltcare.exe`](https://github.com/YounesBDz/voltcare/releases/download/v3.0.0/voltcare.exe) | `0cbcb7ee554b0e722bd0e40aae677ec7332f3fa5b2851391e3cb0cdf302c76fe` |
+
+Verify provenance & hash locally with GitHub CLI:
 
 ```powershell
 gh attestation verify .\voltcare.exe --repo YounesBDz/voltcare

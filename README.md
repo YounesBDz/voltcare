@@ -1,18 +1,14 @@
 <div align="center">
 
 <a href="https://github.com/YounesBDz/voltcare/releases/latest">
-  <img src="assets/hero-banner.svg" width="100%" alt="VoltCare — Offline Windows PC Manager Desktop App" />
+  <img src="assets/hero-banner.svg" width="100%" alt="VoltCare" />
 </a>
 
 <br /><br />
 
-<a href="https://github.com/YounesBDz/voltcare/releases/latest">
-  <img src="assets/get-it-on-github.svg" height="54" alt="Get it on GitHub Releases" />
-</a>
+<a href="https://github.com/YounesBDz/voltcare/releases/latest"><img src="assets/get-it-on-github.svg" height="54" alt="Get it on GitHub Releases" /></a>
 &nbsp;&nbsp;
-<a href="https://github.com/YounesBDz/voltcare/releases/download/v3.1.0/VoltCare-v3.1.0-Windows-x64.zip">
-  <img src="assets/download-zip.svg" height="54" alt="Download Portable VoltCare ZIP" />
-</a>
+<a href="https://github.com/YounesBDz/voltcare/releases/download/v3.1.0/VoltCare-v3.1.0-Windows-x64.zip"><img src="assets/download-zip.svg" height="54" alt="Download Portable VoltCare ZIP" /></a>
 
 <br /><br />
 
@@ -29,99 +25,99 @@
 
 <br />
 
-[Why VoltCare](#why-voltcare) · [Core Features](#core-features) · [Safety Guarantees](#safety-guarantees) · [Verified Builds](#verified-builds--checksums-v300) · [Build](#build-from-source) · [Wiki](docs/Home.md)
+[How it compares](#how-it-compares) · [Features](#features) · [Safety guarantees](#safety-guarantees) · [Verified builds](#verified-builds-and-checksums-v300) · [Build](#build-from-source) · [Wiki](docs/Home.md)
 
 </div>
 
 ---
 
 > [!TIP]
-> **Double-click `voltcare.exe` and go — zero installation, zero background daemon, zero internet required.**  
-> Companion desktop app to **[VoltOpt](https://github.com/YounesBDz/voltopt)** — built with **Rust + Tauri v2** as a clean, open-source alternative to Microsoft PC Manager.
+> Portable single `.exe` with no installer, no background service, and no internet connection required.  
+> Companion app to [VoltOpt](https://github.com/YounesBDz/voltopt), built with Rust and Tauri v2 as an open-source alternative to Microsoft PC Manager.
 
 ---
 
-## Why VoltCare?
+## How it compares
 
-| Capability | **VoltCare** | Microsoft PC Manager | Commercial "PC Cleaners" |
+| Capability | VoltCare | Microsoft PC Manager | Commercial PC cleaners |
 |---|:---:|:---:|:---:|
-| **100% Offline & Zero Telemetry** | Yes | No | No |
-| **Native Desktop GUI (Double-Click `.exe`)** | Rust + Tauri v2 | Heavy WebView/Edge | Bloated + Ads |
-| **Zero Background Service / Tray Bloat** | Runs only when open | Always-running service | Always-running + popups |
-| **Dry-Run Preview Before Cleaning Junk** | Always | Partial | Upsell paywall |
-| **Reversible Startup ON/OFF Switches** | Yes | Partial | Partial |
-| **Native Win32 RAM Working-Set Trim** | Yes (`EmptyWorkingSet`) | Yes | Fake / placebo |
-| **Open-Source + Verified GitHub Actions Build** | MIT + Provenance | Closed Source | Closed Source |
+| Offline with zero telemetry | Yes | No | No |
+| Desktop runtime | Rust + Tauri v2 | WebView / Edge | Bloated + ads |
+| Background service | Runs only when open | Always-running service | Always-running + popups |
+| Dry-run preview before deleting junk | Always | Partial | Paywalled |
+| Reversible startup ON/OFF switches | Yes | Partial | Partial |
+| Native Win32 RAM working-set trim | Yes (`EmptyWorkingSet`) | Yes | Placebo |
+| Open source + GitHub Actions attestation | MIT + Provenance | Closed source | Closed source |
 
 ---
 
-## Core Features
+## Features
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>Windows 11 Fluent Dashboard &amp; Mini Bar</h3>
-      <p><strong>Dark &amp; Light Fluent themes</strong>, real-time CPU, RAM, Disk, Network RX/TX &amp; Temperature telemetry, live 60-second Canvas charts, intelligent recommendations, 1-click <strong>PC Boost</strong>, and an always-on-top <strong>Floating Mini Bar</strong>.</p>
+      <h3>Dashboard and mini bar</h3>
+      <p>Dark and light Fluent themes, live CPU, RAM, disk, network RX/TX, and temperature telemetry, 60-second charts, 1-click PC Boost, and an always-on-top Floating Mini Bar.</p>
     </td>
     <td width="50%" valign="top">
-      <h3>PC Optimization, Health Check &amp; Scheduler</h3>
-      <p>Safe dry-run junk &amp; browser cache cleaner (Chrome, Edge, Brave, Temp, Recycle Bin, Crash Dumps), <strong>Custom Cleanup Rules</strong>, <strong>Windows Task Scheduler</strong> automatic maintenance, and exportable <strong>System Health Check</strong> reports.</p>
+      <h3>Optimization, health check, and scheduler</h3>
+      <p>Dry-run junk and browser cache cleaner (Chrome, Edge, Brave, Temp, Recycle Bin, Crash Dumps), Custom Cleanup Rules, Windows Task Scheduler maintenance, and exportable health reports.</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>Storage &amp; Application Management</h3>
-      <p>Interactive <strong>Disk Analyzer</strong>, <strong>Large File Finder</strong>, exact <strong>SHA-256 Duplicate File Finder</strong>, <strong>Downloads Analyzer</strong>, <strong>Storage Sense</strong> toggle, plus <strong>Installed Apps Uninstaller</strong> with <strong>Deep Leftover Scanner</strong>, reversible Startup switches &amp; Process Manager.</p>
+      <h3>Storage and apps</h3>
+      <p>Drill-down Disk Analyzer, Large File Finder, SHA-256 Duplicate File Finder, Downloads Analyzer, and Storage Sense toggle, plus an Installed Apps Uninstaller with Deep Leftover Scanner, reversible Startup switches, and Process Manager.</p>
     </td>
     <td width="50%" valign="top">
-      <h3>Security, Windows Repair &amp; Toolbox</h3>
-      <p><strong>Microsoft Defender</strong> status/scans/signature updates, Firewall &amp; Network Diagnostics, <strong>Taskbar Repair</strong>, <strong>DISM / SFC</strong>, <strong>System Restore Points</strong>, plus <strong>Screenshot / Screen &amp; Audio Recorder</strong>, <strong>Offline WinRT OCR</strong>, Scratchpad, Currency Converter &amp; Windows Utilities.</p>
+      <h3>Security, Windows repair, and toolbox</h3>
+      <p>Microsoft Defender status, scans, and signature updates, Firewall and Network Diagnostics, Taskbar Repair, DISM / SFC, and System Restore Points, plus Screenshot and Screen/Audio Recorder, Offline WinRT OCR, Scratchpad, Currency Converter, and Windows utilities.</p>
     </td>
   </tr>
 </table>
 
 ---
 
-## All 9 Workspace Modules
+## All 9 modules
 
 <details open>
-<summary><strong>Click to inspect every built-in module in VoltCare v3.0.0</strong></summary>
+<summary><strong>Built-in modules in VoltCare</strong></summary>
 
-| Module | What It Does |
+| Module | What it does |
 |---|---|
-| **1. Dashboard** | Windows 11 Fluent overview (Dark & Light themes), live CPU, RAM, Disk, Network RX/TX & Temperature telemetry, 60-second Canvas chart, intelligent recommendations, 1-click **PC Boost**, and always-on-top **Mini Floating Bar**. |
-| **2. PC Optimization** | Dry-run junk & browser cache cleaner (Temp, Windows Temp, Recycle Bin, Crash Dumps, Chrome/Edge/Brave), native Win32 `EmptyWorkingSet` RAM boost, and offline **Custom Cleanup Rules**. |
-| **3. Health Check** | Audits junk files, startup load, pending Windows Update reboot, Windows Update service status, and system drive health — exports a full `.txt` health report. |
-| **4. Storage Management** | Interactive **Disk Space Analyzer** (click-to-drill-down), **Large File Finder**, exact **SHA-256 Duplicate File Finder**, **Downloads Folder Analyzer**, and **Windows Storage Sense** integration. |
-| **5. Application Management** | Installed Apps list + Uninstaller + **Deep Uninstall Leftover Scanner** (restricted to AppData/ProgramData with confirmation), reversible Startup Apps ON/OFF switches, and Process Manager with High-Resource highlights. |
-| **6. Security & Protection** | Real **Microsoft Defender** status (`Get-MpComputerStatus`), Quick/Full Scan, Signature Updates, Windows Firewall (Domain/Private/Public) status, Windows Update & Pop-up settings, and **Network Latency/Jitter Diagnostics**. |
-| **7. Windows Repair** | Safe **Taskbar Repair** (`explorer.exe` refresh), Restore Default Apps, **DISM `/CheckHealth`**, **SFC `/scannow`**, Flush DNS, Reset Winsock, and **System Restore Point** viewer & creator. |
-| **8. Toolbox** | Screenshot Tool, Screen & Audio Recorder, **Offline WinRT Clipboard OCR**, Scratchpad/Notepad, Offline Currency Converter, Calculator, Weather, Floating Mini Bar, and Windows Admin Utilities (`taskmgr`, `resmon`, `cleanmgr`, `services`, `devmgmt`). |
-| **9. Logs & Schedule** | **Windows Task Scheduler** automatic maintenance (`Daily` / `Weekly` / `Monthly`) and timestamped Operation Logs with `.txt` export. |
+| 1. Dashboard | Dark and light Fluent overview, live CPU, RAM, disk, network RX/TX, and temperature telemetry, 60-second chart, 1-click PC Boost, and always-on-top Mini Floating Bar. |
+| 2. PC Optimization | Dry-run junk and browser cache cleaner (Temp, Windows Temp, Recycle Bin, Crash Dumps, Chrome/Edge/Brave), native Win32 `EmptyWorkingSet` RAM boost, and offline Custom Cleanup Rules. |
+| 3. Health Check | Audits junk files, startup load, pending Windows Update reboots, Windows Update service status, and system drive health, then exports a `.txt` report. |
+| 4. Storage Management | Drill-down Disk Space Analyzer, Large File Finder, exact SHA-256 Duplicate File Finder, Downloads Folder Analyzer, and Windows Storage Sense integration. |
+| 5. Application Management | Installed Apps list and Uninstaller with Deep Uninstall Leftover Scanner (restricted to AppData/ProgramData with confirmation), reversible Startup Apps toggles, and Process Manager with high-resource highlights. |
+| 6. Security & Protection | Reads Microsoft Defender status (`Get-MpComputerStatus`), runs Quick/Full Scans and signature updates, shows Windows Firewall (Domain/Private/Public) and Update status, and runs network latency/jitter diagnostics. |
+| 7. Windows Repair | Taskbar Repair (`explorer.exe` refresh), Restore Default Apps, DISM `/CheckHealth`, SFC `/scannow`, Flush DNS, Reset Winsock, and System Restore Point viewer and creator. |
+| 8. Toolbox | Screenshot tool, screen and audio recorder, offline WinRT clipboard OCR, scratchpad, offline currency converter, calculator, weather, floating mini bar, and Windows utilities (`taskmgr`, `resmon`, `cleanmgr`, `services`, `devmgmt`). |
+| 9. Logs & Schedule | Windows Task Scheduler automatic maintenance (`Daily`, `Weekly`, `Monthly`) and timestamped operation logs with `.txt` export. |
 
 </details>
 
 ---
 
-## Safety Guarantees
+## Safety guarantees
 
 > [!IMPORTANT]
-> - **100% Offline:** Zero network calls, zero telemetry, zero ads.
-> - **Symlink & Reparse Point Protection:** Junk scanning and disk sizing never follow symlinks or Windows reparse points.
-> - **Protected OS Processes:** Critical Windows processes (`System`, `Registry`, `Memory Compression`, `smss.exe`, `csrss.exe`, `wininit.exe`, `services.exe`, `lsass.exe`, `winlogon.exe`, and `voltcare.exe` itself) are always protected from RAM trimming and termination.
+> - **Offline:** Zero network calls, telemetry, or ads.
+> - **Symlink and reparse point protection:** Junk scanning and disk sizing never follow symlinks or Windows reparse points.
+> - **Protected OS processes:** Critical Windows processes (`System`, `Registry`, `Memory Compression`, `smss.exe`, `csrss.exe`, `wininit.exe`, `services.exe`, `lsass.exe`, `winlogon.exe`, and `voltcare.exe` itself) are protected from RAM trimming and termination.
 
 ---
 
-## Verified Builds & Checksums (`v3.0.0`)
+## Verified builds and checksums (`v3.0.0`)
 
-Every official release is compiled directly on GitHub Actions (`windows-latest`), passes `cargo fmt --check`, `cargo clippy --workspace -- -D warnings`, and `cargo test --workspace`, and is cryptographically attested via **`actions/attest-build-provenance`**.
+Releases are compiled on GitHub Actions (`windows-latest`), pass `cargo fmt --check`, `cargo clippy --workspace -- -D warnings`, and `cargo test --workspace`, and are attested via `actions/attest-build-provenance`.
 
 | Asset | SHA-256 (`v3.0.0`) |
 |---|---|
 | [`VoltCare-v3.0.0-Windows-x64.zip`](https://github.com/YounesBDz/voltcare/releases/download/v3.0.0/VoltCare-v3.0.0-Windows-x64.zip) | `f7825d5757cfc24b74458d815bca2a57fb6de328ae2da8aba32c952a54a32718` |
 | [`voltcare.exe`](https://github.com/YounesBDz/voltcare/releases/download/v3.0.0/voltcare.exe) | `0cbcb7ee554b0e722bd0e40aae677ec7332f3fa5b2851391e3cb0cdf302c76fe` |
 
-Verify provenance & hash locally with GitHub CLI:
+Verify provenance and hash locally with GitHub CLI:
 
 ```powershell
 gh attestation verify .\voltcare.exe --repo YounesBDz/voltcare
@@ -130,9 +126,9 @@ Get-FileHash .\voltcare.exe -Algorithm SHA256
 
 ---
 
-## Build from Source
+## Build from source
 
-**Prerequisites:** Windows 10/11 (`x86_64`), [Rust](https://rustup.rs/) (`stable-x86_64-pc-windows-msvc`), Visual Studio C++ Build Tools.
+Requires Windows 10/11 (`x86_64`), [Rust](https://rustup.rs/) (`stable-x86_64-pc-windows-msvc`), and Visual Studio C++ Build Tools.
 
 ```powershell
 git clone https://github.com/YounesBDz/voltcare.git
@@ -143,20 +139,17 @@ cargo test --workspace
 cargo build --release -p voltcare
 ```
 
-The standalone portable desktop app is built at **`target/release/voltcare.exe`**.
+The standalone portable binary is built at `target/release/voltcare.exe`.
 
 ---
 
-## Documentation & Ecosystem
+## Links
 
-- **Companion App:** **[VoltOpt](https://github.com/YounesBDz/voltopt)** — Universal Offline Laptop Gaming Optimizer & Hardware Auditor (Rust + Tauri v2)
-- **Project Info:** [CHANGELOG.md](CHANGELOG.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [MIT License](LICENSE) · [Wiki](docs/Home.md)
+- Companion app: [VoltOpt](https://github.com/YounesBDz/voltopt) (Pure Rust offline gaming laptop optimizer)
+- Project docs: [CHANGELOG.md](CHANGELOG.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [MIT License](LICENSE) · [Wiki](docs/Home.md)
 
 ---
 
 <div align="center">
-
-**Built with Rust & Tauri v2 by [YounesBDz](https://github.com/YounesBDz) · Licensed under [MIT](LICENSE)**  
-If **VoltCare** helps keep your Windows PC clean and responsive, consider giving the repo a **Star**!
-
+  Built with Rust and Tauri v2 by <a href="https://github.com/YounesBDz">YounesBDz</a> · <a href="LICENSE">MIT License</a>
 </div>
